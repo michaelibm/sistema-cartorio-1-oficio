@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { getProtocolos, API_URL } from '../services/api';
+import { getProtocolos, getFuncionarios, API_URL } from '../services/api';
 import { dataLocal, formatarDataBR } from '../utils/datas';
 
 // Fuso horário de Manaus (UTC-4, sem horário de verão)
@@ -111,8 +111,13 @@ function diasUteisEntre(de, ate) {
   return count;
 }
 
-function Dashboard() {
+function Dashboard({ usuario }) {
   const [loading, setLoading] = useState(true);
+
+  // Filtro por responsável (Registrador já só enxerga os próprios protocolos)
+  const podeFiltrarResponsavel = usuario?.cargo !== 'Registrador';
+  const [filtroResponsavel, setFiltroResponsavel] = useState('');
+  const [funcionarios, setFuncionarios] = useState([]);
   const [horaAtual, setHoraAtual] = useState(agoraManaus());
 
   // Seletor de mês/ano
@@ -148,11 +153,21 @@ function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!podeFiltrarResponsavel) return;
+    getFuncionarios()
+      .then(lista => setFuncionarios(Array.isArray(lista) ? lista : []))
+      .catch(err => console.error('Erro ao carregar responsáveis:', err));
+  }, [podeFiltrarResponsavel]);
+
   const carregar = useCallback(async () => {
     setLoading(true);
     try {
-      const protocolos = await getProtocolos();
-      setTodosProtocolos(Array.isArray(protocolos) ? protocolos : []);
+      const todos = await getProtocolos();
+      const protocolos = (Array.isArray(todos) ? todos : []).filter(p =>
+        !filtroResponsavel || String(p.responsavel_id) === String(filtroResponsavel)
+      );
+      setTodosProtocolos(protocolos);
 
       const hoje = hojeManaus();
 
@@ -197,6 +212,9 @@ function Dashboard() {
         statsParams = `data_inicio=${filtroDataInicio}&data_fim=${filtroDataFim}`;
       } else {
         statsParams = `mes=${mesSelecionado + 1}&ano=${anoSelecionado}`;
+      }
+      if (filtroResponsavel) {
+        statsParams += `&responsavel_id=${encodeURIComponent(filtroResponsavel)}`;
       }
       const statsResp = await fetch(`${API_URL}/protocolos/dashboard/stats?${statsParams}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -255,7 +273,7 @@ function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [mesSelecionado, anoSelecionado, usarFiltroData, filtroDataInicio, filtroDataFim]);
+  }, [mesSelecionado, anoSelecionado, usarFiltroData, filtroDataInicio, filtroDataFim, filtroResponsavel]);
 
   useEffect(() => {
     carregar();
@@ -297,6 +315,10 @@ function Dashboard() {
     ? `${filtroDataInicio.split('-').reverse().join('/')} até ${filtroDataFim.split('-').reverse().join('/')}`
     : `${MESES[mesSelecionado]} ${anoSelecionado}`;
 
+  const responsavelSelecionadoNome = filtroResponsavel
+    ? (funcionarios.find(f => String(f.id) === String(filtroResponsavel))?.nome || '')
+    : '';
+
   if (loading) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
@@ -315,7 +337,10 @@ function Dashboard() {
           </button>
           <div>
             <h1 style={{ fontSize: '1.75rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>Todos os Protocolos</h1>
-            <p style={{ color: '#6b7280', margin: 0, fontSize: '0.875rem' }}>{todosProtocolos.length} protocolo(s) no total</p>
+            <p style={{ color: '#6b7280', margin: 0, fontSize: '0.875rem' }}>
+              {todosProtocolos.length} protocolo(s) no total
+              {responsavelSelecionadoNome && <> · Responsável: <strong>{responsavelSelecionadoNome}</strong></>}
+            </p>
           </div>
         </div>
 
@@ -445,6 +470,17 @@ function Dashboard() {
             </>
           )}
 
+          {podeFiltrarResponsavel && (
+            <>
+              <span style={{ fontWeight: '600', color: '#374151', fontSize: '0.875rem', marginLeft: '0.5rem' }}>👤 Responsável:</span>
+              <select value={filtroResponsavel} onChange={e => setFiltroResponsavel(e.target.value)}
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: '#374151', minWidth: 180 }}>
+                <option value="">Todos</option>
+                {funcionarios.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
+              </select>
+            </>
+          )}
+
           <button onClick={carregar}
             style={{ padding: '0.5rem 1rem', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '0.875rem' }}>
             🔄 Atualizar
@@ -455,6 +491,9 @@ function Dashboard() {
               ? <span>📌 Mês atual — exibindo <strong style={{ color: '#374151' }}>todos os ativos</strong></span>
               : <span>Filtrando por: <strong style={{ color: '#374151' }}>{periodoLabel}</strong></span>
             }
+            {responsavelSelecionadoNome && (
+              <span> · Responsável: <strong style={{ color: '#374151' }}>{responsavelSelecionadoNome}</strong></span>
+            )}
           </span>
 
           <button onClick={() => setVerTodos(true)}

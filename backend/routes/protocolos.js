@@ -1073,9 +1073,14 @@ router.get('/dashboard/stats', authMiddleware, async (req, res) => {
     let whereClause = '';
     const params = [];
 
-    if (req.user.cargo === 'Registrador') {
+    // Registrador só vê os próprios; demais cargos podem filtrar por responsável (?responsavel_id=)
+    const filtroResponsavelId = req.user.cargo === 'Registrador'
+      ? req.user.id
+      : (req.query.responsavel_id ? parseInt(req.query.responsavel_id, 10) || null : null);
+
+    if (filtroResponsavelId) {
       whereClause = 'WHERE responsavel_id = $1';
-      params.push(req.user.id);
+      params.push(filtroResponsavelId);
     }
 
     // Ativos, atrasados, vencendo e valor a receber (estado atual do protocolo)
@@ -1094,8 +1099,8 @@ router.get('/dashboard/stats', authMiddleware, async (req, res) => {
     const histParams = [];
     const histConditions = [`h.acao = 'CONCLUSAO'`];
 
-    if (req.user.cargo === 'Registrador') {
-      histParams.push(req.user.id);
+    if (filtroResponsavelId) {
+      histParams.push(filtroResponsavelId);
       histConditions.push(`h.usuario_id = $${histParams.length}`);
     }
 
