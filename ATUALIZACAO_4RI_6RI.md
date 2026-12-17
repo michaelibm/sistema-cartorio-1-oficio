@@ -99,9 +99,13 @@ como dia útil). Não cadastre por conta própria: a lista é decisão do cartó
 mkdir -p /root/backups_cartorio
 docker compose exec -T postgres pg_dump -U postgres cartorio_db > /root/backups_cartorio/backup_<4ri|6ri>_$(date +%Y%m%d_%H%M%S)_antes_conferencia.sql
 ls -lh /root/backups_cartorio/ | tail -3     # o arquivo novo tem que ter tamanho > 0
+grep -c "PostgreSQL database dump complete" /root/backups_cartorio/<arquivo_novo>.sql   # tem que dar 1
 docker tag sistema-cartorio-backend:latest  sistema-cartorio-backend:rollback-conferencia
 docker tag sistema-cartorio-frontend:latest sistema-cartorio-frontend:rollback-conferencia
 ```
+
+(O `pg_dump` 15.14+ termina o arquivo com uma linha `\unrestrict ...` depois da marca de fim:
+por isso confira com `grep -c` no arquivo todo, não com `tail`.)
 
 (Se os nomes das imagens forem outros, use os que apareceram no `docker images` do passo 1.)
 
@@ -223,12 +227,20 @@ Michael (perderia o que foi feito depois dele).
   Mudar isso altera a API externa da Corregedoria - decisão do Michael.
 - 6RI: recálculo de prazos dos protocolos puxados antes de 11/11 ainda não autorizado
   ([DEPLOY_PRAZO_DATA_BASE.md](DEPLOY_PRAZO_DATA_BASE.md)).
+- API de produtividade (`/api/produtividade/*`, com nomes) e painel (`/api/painel/dados`) ficam
+  **públicos** enquanto não houver chave (nem `PAINEL_API_KEY` no `.env`, nem chave gerada em
+  Configurações -> Painel Externo): é o comportamento do `middleware/apiKey.js`, anterior a esta
+  atualização. No 1RI elas respondem 200 sem chave. Criar a chave obriga a configurá-la no
+  painel externo que consome a API - decisão do Michael; só registre o que encontrar.
+- Ainda há `CURRENT_DATE` (dia UTC) em 31 pontos do backend (alertas, painel, relatórios,
+  `atrasados_atual` da API de produtividade): entre 20h e meia-noite de Manaus um protocolo que
+  vence no dia pode aparecer como atrasado. Fora do expediente; correção separada.
 
 ## Registro (preencha ao terminar cada servidor e faça commit deste arquivo)
 
 | Cartório | Data | Commit no servidor | Backup | Migrations aplicadas | Frontend reconstruído? | Observações |
 |---|---|---|---|---|---|---|
-| 1RI | 17/12/2026 | (preenchido abaixo, após o deploy) | | 010 | sim | referência |
+| 1RI | 17/12/2026 | `5866a16` (merge de `18c0773`) | `~/backups_cartorio/backup_20261217_101752_antes_conferencia.sql` (9,8 MB) | 010 | sim (build de ~1 min) | Referência. 410 de 1.948 conclusões dos últimos 30 dias estavam no dia errado. Logo após o deploy, a API dava 26 conclusões de hoje (cálculo antigo: 45). Logs sem erro; 401 sem token. |
 | 4RI | | | | | | |
 | 6RI | | | | | | |
 

@@ -35,7 +35,7 @@ Execute os passos na ordem, no servidor, dentro da pasta do projeto (onde está 
 
 | Commit | O que mudou | Precisa de migration? |
 |---|---|---|
-| (a preencher no commit) | Fila de Conferência completa (envio, fila, puxar/distribuir, 24h úteis, Dashboard, menu) + `minha-produtividade` passa a ler a conclusão do histórico | **Sim** - `010_conferencias.sql` |
+| `18c0773` | Fila de Conferência completa (envio, fila, puxar/distribuir, 24h úteis, Dashboard, menu) + `minha-produtividade` passa a ler a conclusão do histórico. No mesmo commit: correção do fuso das conclusões (sem migration; ver [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md)). Implantado no 1RI em 17/12/2026; 4RI e 6RI pelo roteiro do ATUALIZACAO_4RI_6RI.md. | **Sim** - `010_conferencias.sql` |
 
 ## 1. Backup antes de qualquer coisa
 
