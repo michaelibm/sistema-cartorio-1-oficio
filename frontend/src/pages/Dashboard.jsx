@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { getProtocolos, getFuncionarios, API_URL } from '../services/api';
+import { useNavigate } from 'react-router-dom';
+import { getProtocolos, getFuncionarios, getFilaConferencia, API_URL } from '../services/api';
 import { dataLocal, formatarDataBR } from '../utils/datas';
 
 // Fuso horário de Manaus (UTC-4, sem horário de verão)
@@ -118,6 +119,10 @@ function Dashboard({ usuario }) {
   const podeFiltrarResponsavel = usuario?.cargo !== 'Registrador';
   const [filtroResponsavel, setFiltroResponsavel] = useState('');
   const [funcionarios, setFuncionarios] = useState([]);
+  const navigate = useNavigate();
+
+  // Fila de Conferência: fila compartilhada, ignora o filtro de responsável
+  const [conferencia, setConferencia] = useState({ total: 0, atrasados: 0 });
   const [horaAtual, setHoraAtual] = useState(agoraManaus());
 
   // Seletor de mês/ano
@@ -278,6 +283,23 @@ function Dashboard({ usuario }) {
   useEffect(() => {
     carregar();
   }, [carregar]);
+
+  useEffect(() => {
+    let cancelado = false;
+    const carregarConferencia = async () => {
+      try {
+        const res = await getFilaConferencia();
+        if (!cancelado && Array.isArray(res)) {
+          setConferencia({ total: res.length, atrasados: res.filter((c) => c.atrasado).length });
+        }
+      } catch {
+        // silencioso - o card só não atualiza neste ciclo
+      }
+    };
+    carregarConferencia();
+    const intervalId = setInterval(carregarConferencia, 60000);
+    return () => { cancelado = true; clearInterval(intervalId); };
+  }, []);
 
   const corDiasRestantes = (dias) => {
     if (dias === 0) return { bg: '#fee2e2', text: '#991b1b', label: 'HOJE' };
@@ -583,6 +605,32 @@ function Dashboard({ usuario }) {
           </div>
           <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>
             Priorize esses
+          </div>
+        </div>
+
+        {/* Card 5: Na conferência (fila compartilhada: ignora o filtro de responsável) */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/fila-conferencia')}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/fila-conferencia'); }}
+          style={{
+            background: 'white',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+            borderLeft: `4px solid ${conferencia.atrasados > 0 ? '#ef4444' : '#0ea5e9'}`,
+            cursor: 'pointer'
+          }}
+        >
+          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+            NA CONFERÊNCIA
+          </div>
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#0369a1', marginBottom: '0.25rem' }}>
+            {conferencia.total}
+          </div>
+          <div style={{ fontSize: '0.875rem', color: conferencia.atrasados > 0 ? '#dc2626' : '#6b7280', fontWeight: conferencia.atrasados > 0 ? 600 : 400 }}>
+            {conferencia.atrasados} atrasado(s)
           </div>
         </div>
       </div>

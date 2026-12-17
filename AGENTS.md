@@ -3,6 +3,11 @@
 Este arquivo é para quem (humano ou IA) está pegando este projeto pela
 primeira vez numa máquina nova. Leia antes de mexer em qualquer coisa.
 
+> **Pendência aberta (17/12/2026):** atualizar o **4RI** e o **6RI** com a Fila de
+> Conferência, a correção do fuso das conclusões e o filtro por responsável no
+> Dashboard (o 1RI já está atualizado). Passo a passo em
+> [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md) - tem migration (010).
+
 ## O que é o sistema
 
 Sistema de gestão de produtividade e controle de protocolos para o
@@ -50,6 +55,9 @@ Qualquer novo "sub-status" ou "situação" precisa de uma coluna ou tabela
 própria (veja o padrão em `situacao` e em
 `protocolo_encaminhamentos_atendimento`, que tem seu próprio `status`
 interno `pendente`/`concluido`, desacoplado de `protocolos.status`).
+A Fila de Conferência segue o mesmo padrão: o estado fica em `protocolo_conferencias`
+(`pendente`/`puxado`/`cancelado`, migration 010), nunca em `protocolos.status`; o limite de 24h úteis
+vive em `backend/services/prazo-service.js` (`calcularLimiteConferencia`).
 
 ## Regra crítica: prazo do serviço
 
@@ -64,6 +72,20 @@ corrigido pelo Michael; foi revertida (não reintroduza sem pedido explícito). 
 atual; `data_vencimento` continua sendo o que telas/relatórios/alertas leem.
 Detalhes, migration 009 e script de recálculo em
 [DEPLOY_PRAZO_DATA_BASE.md](DEPLOY_PRAZO_DATA_BASE.md). Testes: `cd backend && npm test`.
+
+## Regra crítica: dia das conclusões (fuso do histórico)
+
+`historico.created_at` (e outras colunas `timestamp` SEM fuso) é gravado no fuso
+da sessão do banco, que é **UTC** nos servidores. Para saber o dia/mês de Manaus
+use **`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')`**. A forma
+`h.created_at AT TIME ZONE 'America/Manaus'` (sem o `::timestamptz`) parece certa
+mas joga toda conclusão feita depois das 16h de Manaus para o dia seguinte - foi um
+bug real até 17/12/2026 (21% das conclusões no dia errado no 1RI). Para devolver o
+horário ao frontend/API, devolva o instante (`h.created_at::timestamptz`), não o
+relógio de Manaus sem fuso (o driver o leria como UTC). "Hoje" no backend é
+`hojeManaus()`, nunca `CURRENT_DATE` nem `toISOString()`. Teste que protege a regra:
+`backend/tests/fuso-conclusoes.integration.test.js` (rode também com
+`PGOPTIONS="-c timezone=UTC"`, que reproduz a produção).
 
 ## Migrations
 
@@ -134,6 +156,8 @@ confirmando com o usuário antes, é uma escrita destrutiva no banco.
 - [PAINEL_API.md](PAINEL_API.md) - API anônima consumida pela tela de TV e pelo painel externo da Corregedoria.
 - [PRODUTIVIDADE_API.md](PRODUTIVIDADE_API.md) - API de produtividade com nome, para integrações externas.
 - [DEPLOY_ATENDIMENTO.md](DEPLOY_ATENDIMENTO.md) - guia de deploy vivo da feature Atendimento/Devolução (ver regra acima).
+- [DEPLOY_CONFERENCIA.md](DEPLOY_CONFERENCIA.md) - guia de deploy vivo da Fila de Conferência (migration 010 ANTES do código novo; rollback).
+- [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md) - roteiro para outra IA levar a atualização de dezembro/2026 (Fila de Conferência + fuso das conclusões + filtro do Dashboard) ao 4RI e ao 6RI.
 - [DEPLOY_PRAZO_DATA_BASE.md](DEPLOY_PRAZO_DATA_BASE.md) - guia de deploy vivo da correção do prazo (data-base na puxada/distribuição), com migration 009 e script de recálculo.
 - [APRESENTACAO_SISTEMA.md](APRESENTACAO_SISTEMA.md) - prompt pronto para gerar uma apresentação/slides do sistema em outra IA.
 - Este arquivo (`AGENTS.md`) - handoff entre agentes/máquinas.

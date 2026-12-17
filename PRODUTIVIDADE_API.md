@@ -25,6 +25,13 @@ as rotas ficam públicas (compatibilidade).
 
 Datas usam o fuso `America/Manaus`.
 
+> **Correção de 17/12/2026:** até esta data, as conclusões feitas depois das 16h de
+> Manaus eram contadas no **dia seguinte** (e as do último dia do mês, no mês
+> seguinte), e `concluido_em` em `/detalhe` vinha **4 horas adiantado**. Agora o
+> período usa o dia civil de Manaus e `concluido_em` é o instante real (ISO 8601 em
+> UTC, ex.: `2026-12-17T13:45:40.247Z` = 09:45 em Manaus). Totais de dias passados
+> consultados de novo podem mudar por causa disso.
+
 **Importante:** "concluídos" é sempre contado pelo **histórico** (ação
 `CONCLUSAO`), não pelo status atual do protocolo — assim a produtividade não
 some se o protocolo for reaberto ou reatribuído depois de concluído.

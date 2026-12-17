@@ -21,6 +21,14 @@
 //     quando hoje > data_vencimento);
 //   - "sem_prazo" não gera vencimento (null).
 //
+// LIMITE DA FILA DE CONFERÊNCIA (24 horas úteis): um protocolo enviado para
+// conferência tem até o MESMO HORÁRIO (relógio de Manaus) do PRIMEIRO DIA ÚTIL
+// seguinte ao envio para ser puxado. Pula sábados, domingos e datas da tabela
+// feriados. Ex.: sexta 15h -> segunda 15h; sábado 10h -> segunda 10h; quinta 16h
+// com sexta feriado -> segunda 16h. Manaus é UTC-4 o ano todo (sem horário de
+// verão), então o cálculo é determinístico e independe do fuso do servidor.
+// Ver calcularLimiteConferencia / calcularLimiteConferenciaDB.
+//
 // Tudo aqui trabalha com strings 'YYYY-MM-DD' e aritmética em UTC, então o
 // resultado não depende do fuso do servidor. O "hoje" é o dia civil em
 // America/Manaus (não o dia UTC, que vira às 20h locais).
@@ -103,6 +111,40 @@ async function calcularDataVencimento(dataBase, prazo, tipoPrazo, db = pool) {
   return calcularVencimento(dataBase, prazo, tipoPrazo, feriadosResult.rows.map((f) => f.data));
 }
 
+// Manaus = UTC-4 fixo (sem horário de verão).
+const OFFSET_MANAUS_MS = 4 * 60 * 60 * 1000;
+
+// Limite de 24h ÚTEIS da Fila de Conferência (ver cabeçalho). Puro, sem banco:
+// enviadoEm é um Date (instante) e feriados uma lista de datas (string ou Date).
+// Retorna o instante (Date) do limite.
+function calcularLimiteConferencia(enviadoEm, feriados = []) {
+  const instante = enviadoEm instanceof Date ? enviadoEm : new Date(enviadoEm);
+  // "Relógio de parede" de Manaus representado em campos UTC.
+  const local = new Date(instante.getTime() - OFFSET_MANAUS_MS);
+  const diaLocal = local.toISOString().slice(0, 10);
+  const msNoDia = local.getTime() - Date.parse(`${diaLocal}T00:00:00Z`);
+  // Primeiro dia útil SEGUINTE ao dia do envio.
+  const proximoDiaUtil = calcularVencimento(diaLocal, 1, 'uteis', feriados, { contarDiaBase: false });
+  const limiteLocal = Date.parse(`${proximoDiaUtil}T00:00:00Z`) + msNoDia;
+  return new Date(limiteLocal + OFFSET_MANAUS_MS);
+}
+
+// Versão com banco: carrega os feriados cadastrados. `db` pode ser o pool ou um
+// client de transação.
+async function calcularLimiteConferenciaDB(enviadoEm, db = pool) {
+  const feriadosResult = await db.query('SELECT data FROM feriados');
+  return calcularLimiteConferencia(enviadoEm, feriadosResult.rows.map((f) => f.data));
+}
+
+// Formata um instante em dd/mm/aaaa hh:mm no relógio de Manaus (mensagens de histórico).
+function formatarDataHoraManaus(instante) {
+  const partes = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO, day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(instante)).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, {});
+  return `${partes.day}/${partes.month}/${partes.year} ${partes.hour}:${partes.minute}`;
+}
+
 // Decide se uma mudança no protocolo inicia uma NOVA execução de serviço (e
 // portanto uma nova data-base) ou é só uma alteração comum.
 //
@@ -131,4 +173,7 @@ module.exports = {
   calcularVencimento,
   calcularDataVencimento,
   iniciaNovaExecucao,
+  calcularLimiteConferencia,
+  calcularLimiteConferenciaDB,
+  formatarDataHoraManaus,
 };

@@ -11,7 +11,11 @@ const {
   calcularDataVencimento,
   iniciaNovaExecucao,
   formatarDataBR,
+  calcularLimiteConferenciaDB,
+  formatarDataHoraManaus,
 } = require('../services/prazo-service');
+const { transferirProtocolo } = require('../services/transferencia-service');
+const { cancelarConferenciaPendente } = require('../services/conferencia-service');
 
 // Listar todos os protocolos (com controle de permissões)
 router.get('/', authMiddleware, async (req, res) => {
@@ -27,12 +31,14 @@ router.get('/', authMiddleware, async (req, res) => {
     let query = `
       SELECT p.*, s.nome as servico_nome, s.prazo, s.tipo_prazo,
              u.nome as responsavel_nome, u.cargo as responsavel_cargo, u.setor as responsavel_setor,
-             d.nome as devolvido_por_nome
+             d.nome as devolvido_por_nome,
+             cf.id as conferencia_id, cf.prazo_limite as conferencia_prazo_limite
              ${incluirCriador ? ', criador.nome as criado_por_nome' : ''}
       FROM protocolos p
       JOIN servicos s ON p.servico_id = s.id
       JOIN usuarios u ON p.responsavel_id = u.id
       LEFT JOIN usuarios d ON p.devolvido_por_id = d.id
+      LEFT JOIN protocolo_conferencias cf ON cf.protocolo_id = p.id AND cf.status = 'pendente'
       ${incluirCriador ? `
       LEFT JOIN (
         SELECT DISTINCT ON (h.protocolo_id) h.protocolo_id, uc.nome
@@ -121,7 +127,7 @@ router.get('/minhas-sessoes', authMiddleware, async (req, res) => {
 router.get('/relatorio-sessoes', authMiddleware, async (req, res) => {
   try {
     const { data, usuario_id } = req.query;
-    const dataFiltro = data || new Date().toISOString().slice(0, 10);
+    const dataFiltro = data || hojeManaus();
 
     let params = [dataFiltro];
     let userFilter = '';
@@ -182,19 +188,19 @@ router.get('/historico-producao', authMiddleware, async (req, res) => {
       conditions.push(`p.numero ILIKE $${params.length}`);
     } else if (data_inicio && data_fim) {
       params.push(data_inicio);
-      conditions.push(`(h.created_at AT TIME ZONE 'America/Manaus')::date >= $${params.length}`);
+      conditions.push(`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $${params.length}`);
       params.push(data_fim);
-      conditions.push(`(h.created_at AT TIME ZONE 'America/Manaus')::date <= $${params.length}`);
+      conditions.push(`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date <= $${params.length}`);
     } else {
-      const dataFiltro = data || new Date().toISOString().slice(0, 10);
+      const dataFiltro = data || hojeManaus();
       params.push(dataFiltro);
-      conditions.push(`(h.created_at AT TIME ZONE 'America/Manaus')::date = $${params.length}`);
+      conditions.push(`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date = $${params.length}`);
     }
 
     const result = await pool.query(`
       SELECT
         h.id as historico_id,
-        (h.created_at AT TIME ZONE 'America/Manaus') as concluido_em,
+        h.created_at::timestamptz as concluido_em,
         p.id as protocolo_id,
         p.numero,
         p.data_entrada,
@@ -206,7 +212,7 @@ router.get('/historico-producao', authMiddleware, async (req, res) => {
         u.setor as registrador_setor,
         resp.nome as responsavel_atual_nome,
         resp.cargo as responsavel_atual_cargo,
-        (h.created_at::date - p.data_entrada::date) as dias_para_concluir
+        ((h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date - p.data_entrada::date) as dias_para_concluir
       FROM historico h
       JOIN protocolos p ON h.protocolo_id = p.id
       JOIN servicos s ON p.servico_id = s.id
@@ -267,9 +273,49 @@ router.get('/minha-produtividade', authMiddleware, async (req, res) => {
     `, params);
 
     const grupos = { aguardando: [], em_andamento: [], concluido: [], cancelado: [] };
-    result.rows.forEach(p => { if (grupos[p.status]) grupos[p.status].push(p); });
+    // O status interno é 'andamento'; a tela espera o grupo 'em_andamento'.
+    result.rows.forEach(p => {
+      if (p.status === 'concluido') return;
+      const chave = p.status === 'andamento' ? 'em_andamento' : p.status;
+      if (grupos[chave]) grupos[chave].push(p);
+    });
 
-    res.json({ total: result.rows.length, grupos });
+    // O grupo "concluido" vem do HISTÓRICO (ação CONCLUSAO feita por este usuário
+    // no período), igual ao Dashboard/Relatórios: assim a produtividade de quem
+    // executou continua aparecendo mesmo depois que a Fila de Conferência passa
+    // o protocolo para outro registrador. Uma linha por conclusão.
+    // (id = id da linha do histórico, para a chave React ser única.)
+    const hParams = [req.user.id];
+    let hFilter = '';
+    // historico.created_at é timestamp SEM fuso gravado no fuso da sessão do banco
+    // (UTC nos servidores): ::timestamptz o interpreta nesse fuso e AT TIME ZONE
+    // devolve o relógio de Manaus. (A forma antiga "created_at AT TIME ZONE
+    // 'America/Manaus'", usada em outras rotas, joga as conclusões feitas depois
+    // das 16h de Manaus para o dia seguinte.)
+    const dia = "(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')";
+    if (periodo === 'hoje') {
+      hFilter = ` AND ${dia}::date = (NOW() AT TIME ZONE 'America/Manaus')::date`;
+    } else if (periodo === 'semana') {
+      hFilter = ` AND ${dia} >= date_trunc('week', NOW() AT TIME ZONE 'America/Manaus')`;
+    } else if (periodo === 'mes') {
+      hFilter = ` AND ${dia} >= date_trunc('month', NOW() AT TIME ZONE 'America/Manaus')`;
+    } else if (data_inicio && data_fim) {
+      hParams.push(data_inicio, data_fim);
+      hFilter = ` AND ${dia}::date >= $2::date AND ${dia}::date <= $3::date`;
+    }
+    const concluidos = await pool.query(`
+      SELECT h.id, p.id as protocolo_id, p.numero, 'concluido' as status, p.data_entrada, p.data_vencimento,
+             ${dia}::date::text as data_conclusao, s.nome as servico_nome
+      FROM historico h
+      JOIN protocolos p ON p.id = h.protocolo_id
+      JOIN servicos s ON p.servico_id = s.id
+      WHERE h.acao = 'CONCLUSAO' AND h.usuario_id = $1${hFilter}
+      ORDER BY h.created_at DESC
+    `, hParams);
+    grupos.concluido = concluidos.rows;
+
+    const total = Object.values(grupos).reduce((n, g) => n + g.length, 0);
+    res.json({ total, grupos });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -575,7 +621,9 @@ router.put('/:id', authMiddleware, async (req, res) => {
       paramCount++;
 
       if (statusFinal === 'concluido') {
-        updates.push(`data_conclusao = CURRENT_DATE`);
+        updates.push(`data_conclusao = $${paramCount}`);
+        params.push(hojeManaus());
+        paramCount++;
       }
     }
 
@@ -620,6 +668,11 @@ router.put('/:id', authMiddleware, async (req, res) => {
       'INSERT INTO historico (protocolo_id, usuario_id, acao, descricao) VALUES ($1, $2, $3, $4)',
       [id, req.user.id, 'ATUALIZACAO', `Protocolo atualizado por ${req.user.email}${descricaoPrazo}`]
     );
+
+    // Saiu de 'concluido' por esta edição: cancela a conferência pendente.
+    if (atual.status === 'concluido' && result.rows[0].status !== 'concluido') {
+      await cancelarConferenciaPendente(pool, id, req.user.id, `status alterado para "${result.rows[0].status}" na edição do protocolo`);
+    }
 
     res.json(result.rows[0]);
   } catch (error) {
@@ -769,6 +822,10 @@ router.delete('/:id', authMiddleware, async (req, res) => {
 
     await pool.query(`UPDATE protocolos SET status = 'cancelado' WHERE id = $1`, [id]);
 
+    if (p.status === 'concluido') {
+      await cancelarConferenciaPendente(pool, id, req.user.id, 'protocolo cancelado');
+    }
+
     await pool.query(
       'INSERT INTO historico (protocolo_id, usuario_id, acao, descricao) VALUES ($1, $2, $3, $4)',
       [id, req.user.id, 'CANCELAMENTO', `Protocolo ${p.numero} cancelado por ${req.user.email}`]
@@ -828,6 +885,10 @@ router.post('/:id/adicionar-servico', authMiddleware, async (req, res) => {
         'INSERT INTO historico (protocolo_id, usuario_id, acao, descricao) VALUES ($1, $2, $3, $4)',
         [id, req.user.id, 'REABERTURA', `Protocolo reaberto automaticamente ao adicionar novo serviço por ${req.user.email}`]
       );
+
+      if (protocolo.status === 'concluido') {
+        await cancelarConferenciaPendente(client, id, req.user.id, 'protocolo reaberto ao adicionar novo serviço');
+      }
 
       protocolo.status = 'andamento';
     }
@@ -916,9 +977,9 @@ router.patch('/:id/concluir-parcial', authMiddleware, async (req, res) => {
     }
 
     const result = await pool.query(
-      `UPDATE protocolos SET status = 'concluido_parcial', data_conclusao = CURRENT_DATE
+      `UPDATE protocolos SET status = 'concluido_parcial', data_conclusao = $2
        WHERE id = $1 AND status = 'andamento' RETURNING *`,
-      [id]
+      [id, hojeManaus()]
     );
 
     if (result.rows.length === 0)
@@ -955,10 +1016,10 @@ router.patch('/:id/concluir', authMiddleware, async (req, res) => {
 
     const result = await pool.query(
       `UPDATE protocolos
-       SET status = 'concluido', data_conclusao = CURRENT_DATE
+       SET status = 'concluido', data_conclusao = $2
        WHERE id = $1 AND status = 'andamento'
        RETURNING *`,
-      [id]
+      [id, hojeManaus()]
     );
 
     if (result.rows.length === 0) {
@@ -1106,17 +1167,17 @@ router.get('/dashboard/stats', authMiddleware, async (req, res) => {
 
     if (data_inicio && data_fim) {
       histParams.push(data_inicio);
-      histConditions.push(`(h.created_at AT TIME ZONE 'America/Manaus')::date >= $${histParams.length}`);
+      histConditions.push(`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $${histParams.length}`);
       histParams.push(data_fim);
-      histConditions.push(`(h.created_at AT TIME ZONE 'America/Manaus')::date <= $${histParams.length}`);
+      histConditions.push(`(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date <= $${histParams.length}`);
     } else if (mes && ano) {
       histParams.push(parseInt(mes));
-      histConditions.push(`EXTRACT(MONTH FROM h.created_at AT TIME ZONE 'America/Manaus') = $${histParams.length}`);
+      histConditions.push(`EXTRACT(MONTH FROM h.created_at::timestamptz AT TIME ZONE 'America/Manaus') = $${histParams.length}`);
       histParams.push(parseInt(ano));
-      histConditions.push(`EXTRACT(YEAR FROM h.created_at AT TIME ZONE 'America/Manaus') = $${histParams.length}`);
+      histConditions.push(`EXTRACT(YEAR FROM h.created_at::timestamptz AT TIME ZONE 'America/Manaus') = $${histParams.length}`);
     } else {
-      histConditions.push(`EXTRACT(MONTH FROM h.created_at AT TIME ZONE 'America/Manaus') = EXTRACT(MONTH FROM CURRENT_TIMESTAMP AT TIME ZONE 'America/Manaus')`);
-      histConditions.push(`EXTRACT(YEAR FROM h.created_at AT TIME ZONE 'America/Manaus') = EXTRACT(YEAR FROM CURRENT_TIMESTAMP AT TIME ZONE 'America/Manaus')`);
+      histConditions.push(`EXTRACT(MONTH FROM h.created_at::timestamptz AT TIME ZONE 'America/Manaus') = EXTRACT(MONTH FROM CURRENT_TIMESTAMP AT TIME ZONE 'America/Manaus')`);
+      histConditions.push(`EXTRACT(YEAR FROM h.created_at::timestamptz AT TIME ZONE 'America/Manaus') = EXTRACT(YEAR FROM CURRENT_TIMESTAMP AT TIME ZONE 'America/Manaus')`);
     }
 
     const concluidos = await pool.query(`
@@ -1155,121 +1216,27 @@ router.post('/:id/transferir', authMiddleware, async (req, res) => {
 
     await client.query('BEGIN');
 
-    // FOR UPDATE: duas requisições simultâneas (duplo clique, dois registradores
-    // puxando o mesmo protocolo) são serializadas; a segunda já vê "andamento".
-    const protocolo = await client.query(
-      'SELECT id, numero, responsavel_id, status, servico_id, data_entrada FROM protocolos WHERE id = $1 FOR UPDATE',
-      [id]
-    );
-    if (!protocolo.rows.length) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ message: 'Protocolo não encontrado' });
-    }
-    const p = protocolo.rows[0];
-    const statusAtual = p.status;
-    const statusPermitidos = ['andamento', 'aguardando', 'concluido', 'concluido_parcial'];
-    if (!statusPermitidos.includes(statusAtual)) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ message: 'Só é possível transferir protocolos em andamento, aguardando ou concluídos' });
-    }
-    const reabrindo = statusAtual === 'concluido' || statusAtual === 'concluido_parcial';
-
-    const responsavelAtual = await client.query('SELECT nome FROM usuarios WHERE id = $1', [p.responsavel_id]);
-    const novoResponsavel = await client.query('SELECT nome, setor FROM usuarios WHERE id = $1 AND ativo = true', [novo_responsavel_id]);
-
-    if (!novoResponsavel.rows.length) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ message: 'Novo responsável não encontrado' });
-    }
-
-    // Ao puxar da fila, o registrador pode definir o serviço real que irá executar
-    // (o serviço escolhido pelo atendimento costuma ser só uma categoria de triagem).
-    const servicoInformado = servico_id ? Number(servico_id) : null;
-
-    // Toda transferência permitida deixa o protocolo em "andamento" (ver CASE no UPDATE).
-    const novaExecucao = iniciaNovaExecucao({
-      statusAtual,
-      statusNovo: 'andamento',
-      servicoAtualId: p.servico_id,
-      servicoNovoId: servicoInformado,
+    // O núcleo (services/transferencia-service.js) roda dentro desta transação.
+    const resultado = await transferirProtocolo(client, {
+      protocoloId: id,
+      novoResponsavelId: novo_responsavel_id,
+      servicoId: servico_id,
+      usuarioId: req.user.id,
     });
-
-    let servicoNome = null;
-    let nomeServicoPrazo = null;
-    let dataBase = null;
-    let novaDataVencimento = null;
-
-    const sets = ['responsavel_id = $1'];
-    const params = [novo_responsavel_id];
-
-    if (servicoInformado) {
-      const servicoResult = await client.query('SELECT id, nome, prazo, tipo_prazo FROM servicos WHERE id = $1', [servicoInformado]);
-      if (!servicoResult.rows.length) {
-        await client.query('ROLLBACK');
-        return res.status(404).json({ message: 'Serviço não encontrado' });
-      }
-      servicoNome = servicoResult.rows[0].nome;
-      sets.push(`servico_id = $${params.push(servicoInformado)}`);
-      if (novaExecucao) {
-        const s = servicoResult.rows[0];
-        nomeServicoPrazo = s.nome;
-        dataBase = hojeManaus();
-        novaDataVencimento = await calcularDataVencimento(dataBase, s.prazo, s.tipo_prazo, client);
-      }
-    } else if (novaExecucao) {
-      // Puxada sem escolher serviço: o prazo é o do serviço que o protocolo já tem.
-      const servicoResult = await client.query('SELECT nome, prazo, tipo_prazo FROM servicos WHERE id = $1', [p.servico_id]);
-      const s = servicoResult.rows[0];
-      nomeServicoPrazo = s.nome;
-      dataBase = hojeManaus();
-      novaDataVencimento = await calcularDataVencimento(dataBase, s.prazo, s.tipo_prazo, client);
-    }
-
-    if (novaExecucao) {
-      sets.push(`data_vencimento = $${params.push(novaDataVencimento)}`);
-      sets.push(`prazo_base_data = $${params.push(dataBase)}`);
-    }
-
-    await client.query(
-      `UPDATE protocolos
-       SET ${sets.join(', ')},
-           status = CASE WHEN status IN ('aguardando', 'concluido', 'concluido_parcial') THEN 'andamento' ELSE status END,
-           data_conclusao = CASE WHEN status IN ('concluido', 'concluido_parcial') THEN NULL ELSE data_conclusao END,
-           devolvido_por_id = NULL, devolvido_em = NULL, situacao = NULL,
-           updated_at = NOW()
-       WHERE id = $${params.length + 1}`,
-      [...params, id]
-    );
-
-    const nomeAtual = responsavelAtual.rows[0]?.nome || 'Desconhecido';
-    const nomeNovo = novoResponsavel.rows[0]?.nome || 'Desconhecido';
-    const prefixo = reabrindo ? 'Protocolo reaberto e transferido' : 'Protocolo transferido';
-    // Atenção: o trecho 'serviço definido como "..."' é lido por
-    // scripts/recalcular-prazos-puxada.js para reconstruir a data da puxada.
-    let descricao = servicoNome
-      ? `${prefixo} de ${nomeAtual} para ${nomeNovo}, serviço definido como "${servicoNome}"`
-      : `${prefixo} de ${nomeAtual} para ${nomeNovo}`;
-    if (novaExecucao) {
-      descricao += novaDataVencimento
-        ? ` - prazo do serviço "${nomeServicoPrazo}" iniciado em ${formatarDataBR(dataBase)}, vencimento ${formatarDataBR(novaDataVencimento)}`
-        : ` - serviço "${nomeServicoPrazo}" sem prazo definido (iniciado em ${formatarDataBR(dataBase)})`;
-    }
-    await client.query(
-      `INSERT INTO historico (protocolo_id, usuario_id, acao, descricao, created_at)
-       VALUES ($1, $2, 'transferencia', $3, NOW())`,
-      [id, req.user.id, descricao]
-    );
 
     await client.query('COMMIT');
 
     res.json({
       message: 'Protocolo transferido com sucesso',
-      novo_prazo: novaExecucao,
-      prazo_base_data: dataBase,
-      data_vencimento: novaDataVencimento,
+      novo_prazo: resultado.novo_prazo,
+      prazo_base_data: resultado.prazo_base_data,
+      data_vencimento: resultado.data_vencimento,
     });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
     console.error('Erro ao transferir protocolo:', error);
     res.status(500).json({ message: 'Erro ao transferir protocolo' });
   } finally {
@@ -1399,6 +1366,10 @@ router.post('/:id/transferir-arquivo', authMiddleware, async (req, res) => {
       [destino.id, s.id, novaDataVencimento, 'fechamento/digitalização', id, hoje]
     );
 
+    if (p.status === 'concluido') {
+      await cancelarConferenciaPendente(pool, id, req.user.id, 'protocolo transferido para o Arquivo');
+    }
+
     await pool.query(
       'INSERT INTO historico (protocolo_id, usuario_id, acao, descricao, created_at) VALUES ($1, $2, $3, $4, NOW())',
       [
@@ -1476,6 +1447,102 @@ router.post('/:id/enviar-atendimento', authMiddleware, async (req, res) => {
   }
 });
 
+// Envia um protocolo para a Fila de Conferência. Se estiver em andamento, ele é
+// CONCLUÍDO aqui (registra CONCLUSAO do usuário = conta produtividade); se já
+// estiver concluído, só entra na fila (sem nova CONCLUSAO). A tabela
+// protocolo_conferencias guarda o estado da fila - protocolos.status continua só
+// com os 5 valores fixos. O limite de 24h úteis para alguém puxar vem de
+// services/prazo-service.js (calcularLimiteConferencia). Quem executou
+// (responsavel_id atual) não pode puxar a conferência.
+router.post('/:id/enviar-conferencia', authMiddleware, async (req, res) => {
+  const client = await pool.connect();
+  try {
+    const { id } = req.params;
+
+    if (!['Registrador', 'Supervisor', 'Coordenador'].includes(req.user.cargo)) {
+      return res.status(403).json({ message: 'Você não pode enviar protocolos para a Fila de Conferência' });
+    }
+
+    await client.query('BEGIN');
+
+    const protocolo = await client.query(
+      'SELECT id, numero, responsavel_id, status FROM protocolos WHERE id = $1 FOR UPDATE',
+      [id]
+    );
+    if (!protocolo.rows.length) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: 'Protocolo não encontrado' });
+    }
+    const p = protocolo.rows[0];
+
+    if (req.user.cargo === 'Registrador' && p.responsavel_id != req.user.id) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ message: 'Você só pode enviar seus próprios protocolos para a conferência' });
+    }
+    if (!['andamento', 'concluido'].includes(p.status)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Somente protocolos em andamento ou concluídos podem ser enviados para a Fila de Conferência.' });
+    }
+
+    const jaPendente = await client.query(
+      "SELECT id FROM protocolo_conferencias WHERE protocolo_id = $1 AND status = 'pendente'",
+      [id]
+    );
+    if (jaPendente.rows.length) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'Este protocolo já está na Fila de Conferência' });
+    }
+
+    const remetente = await client.query('SELECT nome FROM usuarios WHERE id = $1', [req.user.id]);
+    const nomeRemetente = remetente.rows[0]?.nome || req.user.nome || req.user.email;
+
+    if (p.status === 'andamento') {
+      // hojeManaus(), não CURRENT_DATE (data do servidor de banco, que pode ser UTC).
+      await client.query(
+        "UPDATE protocolos SET status = 'concluido', data_conclusao = $1, updated_at = NOW() WHERE id = $2",
+        [hojeManaus(), id]
+      );
+      await client.query(
+        `INSERT INTO historico (protocolo_id, usuario_id, acao, descricao, created_at)
+         VALUES ($1, $2, 'CONCLUSAO', $3, NOW())`,
+        [id, req.user.id, `Protocolo concluído por ${nomeRemetente} e enviado para a Fila de Conferência`]
+      );
+    }
+
+    // Mesmo instante para enviado_em e para o cálculo do limite.
+    const agora = new Date();
+    const limite = await calcularLimiteConferenciaDB(agora, client);
+    const conferencia = await client.query(
+      `INSERT INTO protocolo_conferencias
+         (protocolo_id, executado_por_id, enviado_por_id, enviado_em, prazo_limite, status)
+       VALUES ($1, $2, $3, $4, $5, 'pendente')
+       RETURNING *`,
+      [id, p.responsavel_id, req.user.id, agora, limite]
+    );
+
+    await client.query(
+      `INSERT INTO historico (protocolo_id, usuario_id, acao, descricao, created_at)
+       VALUES ($1, $2, 'ENVIO_CONFERENCIA', $3, NOW())`,
+      [
+        id, req.user.id,
+        `Protocolo ${p.numero} enviado para a Fila de Conferência por ${nomeRemetente} - limite para ser puxado: ${formatarDataHoraManaus(limite)}`,
+      ]
+    );
+
+    await client.query('COMMIT');
+    res.status(201).json(conferencia.rows[0]);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    if (error.code === '23505') {
+      return res.status(409).json({ message: 'Este protocolo já está na Fila de Conferência' });
+    }
+    console.error('Erro ao enviar protocolo para a Fila de Conferência:', error);
+    res.status(500).json({ message: 'Erro ao enviar protocolo para a Fila de Conferência' });
+  } finally {
+    client.release();
+  }
+});
+
 // Reabrir protocolo concluído
 router.post('/:id/reabrir', authMiddleware, async (req, res) => {
   try {
@@ -1542,6 +1609,8 @@ router.post('/:id/reabrir', authMiddleware, async (req, res) => {
        VALUES ($1, $2, 'reabertura', $3, NOW())`,
       [id, req.user.id, descricao]
     );
+
+    await cancelarConferenciaPendente(pool, id, req.user.id, 'protocolo reaberto');
 
     res.json({ message: 'Protocolo reaberto com sucesso' });
   } catch (error) {

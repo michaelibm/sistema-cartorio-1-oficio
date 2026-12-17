@@ -37,6 +37,9 @@ const produtividadeRoutes = require('./routes/produtividade');
 // ✅ MÓDULO ATENDIMENTO: encaminhamentos (aba Devolução) e consulta de localização
 const atendimentoRoutes = require('./routes/atendimento');
 
+// ✅ FILA DE CONFERÊNCIA: protocolos concluídos aguardando conferência por outro registrador
+const conferenciaRoutes = require('./routes/conferencia');
+
 app.use('/api/auth', authRoutes);
 app.use('/api/protocolos', protocoloRoutes);
 app.use('/api/servicos', servicoRoutes);
@@ -59,6 +62,9 @@ app.use('/api/configuracoes', configuracoesRoutes);
 app.use('/api/produtividade', produtividadeRoutes);
 
 app.use('/api/atendimento', atendimentoRoutes);
+
+// ✅ FILA DE CONFERÊNCIA
+app.use('/api/conferencia', conferenciaRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -11,6 +11,7 @@ import Configuracoes from './pages/Configuracoes';
 import Painel from './pages/Painel';
 import FilaAtendimento from './pages/FilaAtendimento';
 import FilaRegistrador from './pages/FilaRegistrador';
+import FilaConferencia from './pages/FilaConferencia';
 import Devolucao from './pages/Devolucao';
 import Historico from './pages/Historico';
 import Usucapiao from './pages/Usucapiao';
@@ -105,6 +106,7 @@ function App() {
             <Route path="/" element={<Dashboard usuario={usuario} />} />
             <Route path="/protocolos" element={<Protocolos usuario={usuario} />} />
             <Route path="/fila" element={<FilaRegistrador usuario={usuario} />} />
+            <Route path="/fila-conferencia" element={<FilaConferencia usuario={usuario} />} />
             <Route path="/devolucao" element={<Devolucao usuario={usuario} />} />
             <Route path="/servicos" element={<Servicos usuario={usuario} />} />
             <Route path="/funcionarios" element={<Funcionarios usuario={usuario} />} />

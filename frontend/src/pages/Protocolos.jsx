@@ -12,6 +12,7 @@ import {
   devolverProtocolo,
   transferirProtocoloParaArquivo,
   enviarProtocoloParaAtendimento,
+  enviarProtocoloParaConferencia,
   getFuncionarios,
   getProtocolos,
   getServicos,
@@ -23,6 +24,16 @@ import {
   pausarSessao,
   getSessoesAtivas,
 } from "../services/api";
+
+// "dd/mm hh:mm" no relógio de Manaus (limite da Fila de Conferência).
+function formatarLimiteConferencia(valor) {
+  if (!valor) return "";
+  const d = new Date(valor);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("pt-BR", {
+    timeZone: "America/Manaus", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).replace(",", "");
+}
 
 // Únicos valores que a coluna interna "status" realmente aceita. Qualquer
 // outro valor selecionado no filtro (rótulo customizado de Configurações,
@@ -1058,6 +1069,21 @@ export default function Protocolos({ usuario }) {
     }
   };
 
+  // Envia o protocolo para a Fila de Conferência (em andamento: conclui e conta a produtividade).
+  const enviarConferencia = async (p) => {
+    const msg = p.status === "andamento"
+      ? `Enviar o protocolo #${p.numero} para a Fila de Conferência?\n\nEle será CONCLUÍDO (a produtividade será contada para você) e precisa ser puxado por outro registrador em até 24 horas úteis.`
+      : `Enviar o protocolo #${p.numero} para a Fila de Conferência?\n\nEle precisa ser puxado por outro registrador em até 24 horas úteis.`;
+    if (!window.confirm(msg)) return;
+    setErro("");
+    try {
+      await enviarProtocoloParaConferencia(p.id);
+      await carregar();
+    } catch (e) {
+      setErro(e?.message || "Erro ao enviar para a Fila de Conferência");
+    }
+  };
+
   const abrirDevolver = (p) => {
     setDevolverProtocoloSel(p);
     setDevolverResponsavel("");
@@ -1686,6 +1712,11 @@ export default function Protocolos({ usuario }) {
                           🗄️ {p.situacao}
                         </div>
                       )}
+                      {p.conferencia_id && (
+                        <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "#0369a1" }}>
+                          🔎 Na conferência - limite {formatarLimiteConferencia(p.conferencia_prazo_limite)}
+                        </div>
+                      )}
                     </td>
                     <td>{p.responsavel_setor || "-"}</td>
                     <td>{p.responsavel_nome}</td>
@@ -1838,6 +1869,18 @@ export default function Protocolos({ usuario }) {
                             title="Transferir para o setor Arquivo"
                           >
                             {enviandoArquivo === p.id ? "⏳" : "🗄️"}
+                          </button>
+                        )}
+                        {["andamento", "concluido"].includes(p.status) && !p.conferencia_id &&
+                          (usuario?.cargo === "Supervisor" || usuario?.cargo === "Coordenador" ||
+                            (usuario?.cargo === "Registrador" && Number(p.responsavel_id) === Number(usuario?.id))) && (
+                          <button
+                            className="btn-action"
+                            style={{ background: "#e0f2fe", color: "#0369a1" }}
+                            onClick={() => enviarConferencia(p)}
+                            title="Enviar para Conferência"
+                          >
+                            🔎
                           </button>
                         )}
                         {p.status === "concluido" &&

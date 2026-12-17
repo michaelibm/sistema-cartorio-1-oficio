@@ -131,6 +131,32 @@ export const enviarProtocoloParaAtendimento = async (id, { tipo, onr }) => {
   return handleResponse(response);
 };
 
+// FILA DE CONFERÊNCIA
+export const enviarProtocoloParaConferencia = async (id) => {
+  const response = await fetch(`${API_URL}/protocolos/${id}/enviar-conferencia`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+  });
+  return handleResponse(response);
+};
+
+export const getFilaConferencia = async () => {
+  const response = await fetch(`${API_URL}/conferencia`, {
+    headers: getAuthHeader(),
+  });
+  return handleResponse(response);
+};
+
+// Registrador: puxa para si. Supervisor/Coordenador: informa novo_responsavel_id (distribuição).
+export const puxarConferencia = async (conferenciaId, { servico_id, novo_responsavel_id } = {}) => {
+  const response = await fetch(`${API_URL}/conferencia/${conferenciaId}/puxar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+    body: JSON.stringify({ servico_id, ...(novo_responsavel_id ? { novo_responsavel_id } : {}) }),
+  });
+  return handleResponse(response);
+};
+
 // ATENDIMENTO (aba Devolução)
 export const getEncaminhamentosAtendimento = async (status = 'pendente') => {
   const response = await fetch(`${API_URL}/atendimento/encaminhamentos?status=${encodeURIComponent(status)}`, {

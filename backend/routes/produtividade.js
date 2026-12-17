@@ -16,7 +16,7 @@ const { apiKeyMiddleware } = require('../middleware/apiKey');
 // protocolo concluído é reaberto ou reatribuído depois.
 
 // Monta a condição SQL de período sobre uma expressão de data/timestamp já
-// convertida para o fuso de Manaus (ex: "(h.created_at AT TIME ZONE 'America/Manaus')").
+// convertida para o fuso de Manaus (ex: "(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')").
 function filtroPeriodo(query, coluna) {
   const { periodo, data_inicio, data_fim } = query;
   const params = [];
@@ -83,7 +83,7 @@ router.get('/registradores', apiKeyMiddleware, async (req, res) => {
 // + snapshot atual de em andamento/atrasados, que não é limitado pelo período)
 router.get('/resumo', apiKeyMiddleware, async (req, res) => {
   try {
-    const filtro = filtroPeriodo(req.query, `(h.created_at AT TIME ZONE 'America/Manaus')`);
+    const filtro = filtroPeriodo(req.query, `(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')`);
     const params = [...filtro.params];
     const condRegistrador = condOpcional(params, 'u.id', req.query.registrador_id ? Number(req.query.registrador_id) : undefined);
 
@@ -91,7 +91,7 @@ router.get('/resumo', apiKeyMiddleware, async (req, res) => {
       SELECT
         u.id, u.nome, u.email, u.setor,
         COUNT(h.id) FILTER (WHERE h.acao = 'CONCLUSAO')::int as concluidos,
-        ROUND(AVG(h.created_at::date - p.data_entrada::date) FILTER (WHERE h.acao = 'CONCLUSAO'), 1) as tempo_medio_dias
+        ROUND(AVG((h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date - p.data_entrada::date) FILTER (WHERE h.acao = 'CONCLUSAO'), 1) as tempo_medio_dias
       FROM usuarios u
       LEFT JOIN historico h ON h.usuario_id = u.id AND h.acao = 'CONCLUSAO' AND ${filtro.sql}
       LEFT JOIN protocolos p ON h.protocolo_id = p.id
@@ -136,13 +136,13 @@ router.get('/serie', apiKeyMiddleware, async (req, res) => {
     const bucket = ['dia', 'semana', 'mes'].includes(req.query.agrupar_por) ? req.query.agrupar_por : 'dia';
     const truncUnit = bucket === 'dia' ? 'day' : bucket === 'semana' ? 'week' : 'month';
 
-    const filtro = filtroPeriodo(req.query, `(h.created_at AT TIME ZONE 'America/Manaus')`);
+    const filtro = filtroPeriodo(req.query, `(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')`);
     const params = [...filtro.params];
     const condRegistrador = condOpcional(params, 'h.usuario_id', req.query.registrador_id ? Number(req.query.registrador_id) : undefined);
 
     const result = await pool.query(`
       SELECT
-        date_trunc('${truncUnit}', h.created_at AT TIME ZONE 'America/Manaus')::date as periodo_inicio,
+        date_trunc('${truncUnit}', h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date as periodo_inicio,
         u.id as registrador_id, u.nome as registrador_nome,
         COUNT(*)::int as concluidos
       FROM historico h
@@ -163,7 +163,7 @@ router.get('/serie', apiKeyMiddleware, async (req, res) => {
 // protocolo concluído), com paginação (limit/offset).
 router.get('/detalhe', apiKeyMiddleware, async (req, res) => {
   try {
-    const filtro = filtroPeriodo(req.query, `(h.created_at AT TIME ZONE 'America/Manaus')`);
+    const filtro = filtroPeriodo(req.query, `(h.created_at::timestamptz AT TIME ZONE 'America/Manaus')`);
     const params = [...filtro.params];
     const condRegistrador = condOpcional(params, 'h.usuario_id', req.query.registrador_id ? Number(req.query.registrador_id) : undefined);
 
@@ -177,11 +177,11 @@ router.get('/detalhe', apiKeyMiddleware, async (req, res) => {
     const result = await pool.query(`
       SELECT
         h.id as historico_id,
-        (h.created_at AT TIME ZONE 'America/Manaus') as concluido_em,
+        h.created_at::timestamptz as concluido_em,
         p.id as protocolo_id, p.numero, p.data_entrada, p.data_vencimento,
         s.nome as servico_nome,
         u.id as registrador_id, u.nome as registrador_nome, u.setor as registrador_setor,
-        (h.created_at::date - p.data_entrada::date) as dias_para_concluir
+        ((h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date - p.data_entrada::date) as dias_para_concluir
       FROM historico h
       JOIN protocolos p ON h.protocolo_id = p.id
       JOIN servicos s ON p.servico_id = s.id

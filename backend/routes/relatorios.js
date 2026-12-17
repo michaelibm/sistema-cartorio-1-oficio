@@ -3,6 +3,17 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/database');
 const { authMiddleware } = require('../middleware/auth');
+const { hojeManaus } = require('../services/prazo-service');
+
+// "Hoje", início do mês e início da semana (domingo) no dia civil de Manaus.
+// (new Date().toISOString() é o dia UTC, que vira às 20h de Manaus.)
+const inicioMesManaus = () => `${hojeManaus().slice(0, 8)}01`;
+function inicioSemanaManaus() {
+  const [a, m, d] = hojeManaus().split('-').map(Number);
+  const dia = new Date(Date.UTC(a, m - 1, d));
+  dia.setUTCDate(dia.getUTCDate() - dia.getUTCDay());
+  return dia.toISOString().slice(0, 10);
+}
 
 // Função auxiliar para construir filtro de data
 function buildDateFilter(dataInicio, dataFim) {
@@ -230,8 +241,8 @@ router.get('/produtividade', authMiddleware, async (req, res) => {
   try {
     const { data_inicio, data_fim } = req.query;
     
-    const dataIni = data_inicio || new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
-    const dataFm = data_fim || new Date().toISOString().slice(0, 10);
+    const dataIni = data_inicio || inicioMesManaus();
+    const dataFm = data_fim || hojeManaus();
 
     const result = await pool.query(`
       SELECT
@@ -243,7 +254,7 @@ router.get('/produtividade', authMiddleware, async (req, res) => {
         -- Conclusões pelo historico: preserva produtividade mesmo se protocolo for reaberto
         (SELECT COUNT(*)::int FROM historico h
          WHERE h.usuario_id = u.id AND h.acao = 'CONCLUSAO'
-         AND (h.created_at AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2) as total_concluidos,
+         AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2) as total_concluidos,
         COUNT(p.id) FILTER (WHERE p.status = 'andamento')::int as em_andamento,
         COUNT(p.id) FILTER (WHERE p.status = 'concluido' AND p.data_conclusao <= p.data_vencimento)::int as no_prazo,
         COUNT(p.id) FILTER (WHERE p.status = 'concluido' AND p.data_conclusao > p.data_vencimento)::int as atrasados,
@@ -270,10 +281,9 @@ router.get('/produtividade', authMiddleware, async (req, res) => {
 // KPIs executivos
 router.get('/kpis', authMiddleware, async (req, res) => {
   try {
-    const hoje = new Date().toISOString().slice(0, 10);
-    const inicioSemana = new Date();
-    inicioSemana.setDate(inicioSemana.getDate() - inicioSemana.getDay());
-    const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+    const hoje = hojeManaus();
+    const inicioSemana = inicioSemanaManaus();
+    const inicioMes = inicioMesManaus();
 
     const result = await pool.query(`
       SELECT
@@ -283,15 +293,15 @@ router.get('/kpis', authMiddleware, async (req, res) => {
         -- Conclusões pelo historico: preserva produtividade mesmo se protocolo for reaberto
         (SELECT COUNT(*)::int FROM historico h
          WHERE h.acao = 'CONCLUSAO'
-         AND (h.created_at AT TIME ZONE 'America/Manaus')::date = $1) as concluidos_hoje,
+         AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date = $1) as concluidos_hoje,
         (SELECT COUNT(*)::int FROM historico h
          WHERE h.acao = 'CONCLUSAO'
-         AND (h.created_at AT TIME ZONE 'America/Manaus')::date >= $3) as concluidos_mes,
+         AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $3) as concluidos_mes,
         COUNT(*) FILTER (WHERE status = 'andamento')::int as em_andamento,
         COUNT(*) FILTER (WHERE status = 'andamento' AND data_vencimento < $1)::int as atrasados,
         COUNT(DISTINCT responsavel_id)::int as funcionarios_ativos
       FROM protocolos
-    `, [hoje, inicioSemana.toISOString().slice(0, 10), inicioMes]);
+    `, [hoje, inicioSemana, inicioMes]);
 
     // Média por funcionário no mês
     const mediaResult = await pool.query(`
@@ -315,7 +325,7 @@ router.get('/tendencia-mensal', authMiddleware, async (req, res) => {
     const result = await pool.query(`
       WITH conclusoes_mes AS (
         SELECT
-          TO_CHAR((created_at AT TIME ZONE 'America/Manaus'), 'YYYY-MM') as mes,
+          TO_CHAR((created_at::timestamptz AT TIME ZONE 'America/Manaus'), 'YYYY-MM') as mes,
           COUNT(*)::int as total
         FROM historico
         WHERE acao = 'CONCLUSAO'
@@ -344,7 +354,7 @@ router.get('/tendencia-mensal', authMiddleware, async (req, res) => {
 // Ranking funcionários do mês
 router.get('/ranking', authMiddleware, async (req, res) => {
   try {
-    const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+    const inicioMes = inicioMesManaus();
     
     const result = await pool.query(`
       SELECT
@@ -356,13 +366,13 @@ router.get('/ranking', authMiddleware, async (req, res) => {
         -- Conclusões pelo historico: preserva produtividade mesmo se protocolo for reaberto
         (SELECT COUNT(*)::int FROM historico h
          WHERE h.usuario_id = u.id AND h.acao = 'CONCLUSAO'
-         AND (h.created_at AT TIME ZONE 'America/Manaus')::date >= $1) as concluidos,
+         AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $1) as concluidos,
         CASE
           WHEN COUNT(p.id) > 0 THEN
             ROUND((
               (SELECT COUNT(*)::int FROM historico h2
                WHERE h2.usuario_id = u.id AND h2.acao = 'CONCLUSAO'
-               AND (h2.created_at AT TIME ZONE 'America/Manaus')::date >= $1)::numeric
+               AND (h2.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $1)::numeric
               / COUNT(p.id)) * 100)::int
           ELSE 0
         END as taxa_conclusao
@@ -384,8 +394,8 @@ router.get('/ranking', authMiddleware, async (req, res) => {
 // ─── Relatório IA ─────────────────────────────────────────────────────────────
 router.post('/analise-ia', authMiddleware, async (req, res) => {
   try {
-    const hoje = new Date().toISOString().slice(0, 10);
-    const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+    const hoje = hojeManaus();
+    const inicioMes = inicioMesManaus();
 
     // Buscar todos os dados necessários em paralelo
     const [kpis, ranking, servicos, tendencia, atrasados] = await Promise.all([
@@ -394,7 +404,7 @@ router.post('/analise-ia', authMiddleware, async (req, res) => {
           COUNT(*) FILTER (WHERE data_entrada = $1)::int as criados_hoje,
           COUNT(*) FILTER (WHERE data_entrada >= $2)::int as criados_mes,
           (SELECT COUNT(*)::int FROM historico h WHERE h.acao = 'CONCLUSAO'
-           AND (h.created_at AT TIME ZONE 'America/Manaus')::date >= $2) as concluidos_mes,
+           AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date >= $2) as concluidos_mes,
           COUNT(*) FILTER (WHERE status = 'andamento')::int as em_andamento,
           COUNT(*) FILTER (WHERE status = 'andamento' AND data_vencimento < $1)::int as atrasados
         FROM protocolos
@@ -405,13 +415,13 @@ router.post('/analise-ia', authMiddleware, async (req, res) => {
           COUNT(p.id)::int as total,
           (SELECT COUNT(*)::int FROM historico h
            WHERE h.usuario_id = u.id AND h.acao = 'CONCLUSAO'
-           AND (h.created_at AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2) as concluidos,
+           AND (h.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2) as concluidos,
           COUNT(p.id) FILTER (WHERE p.status = 'andamento' AND p.data_vencimento < $3)::int as atrasados_ativos,
           CASE WHEN COUNT(p.id) > 0 THEN
             ROUND((
               (SELECT COUNT(*)::int FROM historico h2
                WHERE h2.usuario_id = u.id AND h2.acao = 'CONCLUSAO'
-               AND (h2.created_at AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2)::numeric
+               AND (h2.created_at::timestamptz AT TIME ZONE 'America/Manaus')::date BETWEEN $1 AND $2)::numeric
               / COUNT(p.id)) * 100)::int
           ELSE 0 END as taxa_conclusao
         FROM usuarios u
@@ -437,7 +447,7 @@ router.post('/analise-ia', authMiddleware, async (req, res) => {
 
       pool.query(`
         WITH conclusoes_mes AS (
-          SELECT TO_CHAR((created_at AT TIME ZONE 'America/Manaus'), 'YYYY-MM') as mes_key,
+          SELECT TO_CHAR((created_at::timestamptz AT TIME ZONE 'America/Manaus'), 'YYYY-MM') as mes_key,
             COUNT(*)::int as total_concluidos
           FROM historico WHERE acao = 'CONCLUSAO'
           AND created_at >= CURRENT_DATE - INTERVAL '4 months'

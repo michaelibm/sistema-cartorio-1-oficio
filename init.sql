@@ -301,6 +301,33 @@ ALTER TABLE IF EXISTS public.protocolos
     ON DELETE SET NULL;
 
 -- ============================================================
+-- FILA DE CONFERÊNCIA (migration 010)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS protocolo_conferencias (
+    id serial PRIMARY KEY,
+    protocolo_id integer NOT NULL REFERENCES protocolos(id) ON DELETE CASCADE,
+    executado_por_id integer REFERENCES usuarios(id),
+    enviado_por_id integer NOT NULL REFERENCES usuarios(id),
+    enviado_em timestamptz NOT NULL DEFAULT NOW(),
+    prazo_limite timestamptz NOT NULL,
+    status varchar(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'puxado', 'cancelado')),
+    puxado_por_id integer REFERENCES usuarios(id),
+    distribuido_por_id integer REFERENCES usuarios(id),
+    puxado_em timestamptz,
+    cancelado_por_id integer REFERENCES usuarios(id),
+    cancelado_em timestamptz,
+    created_at timestamptz NOT NULL DEFAULT NOW(),
+    updated_at timestamptz NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_conferencias_protocolo ON protocolo_conferencias(protocolo_id);
+CREATE INDEX IF NOT EXISTS idx_conferencias_status ON protocolo_conferencias(status);
+-- No máximo uma conferência pendente por protocolo.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_conferencias_pendente_por_protocolo
+    ON protocolo_conferencias(protocolo_id) WHERE status = 'pendente';
+
+-- ============================================================
 -- TRIGGERS PARA UPDATED_AT
 -- ============================================================
 

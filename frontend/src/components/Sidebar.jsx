@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getEncaminhamentosAtendimento } from '../services/api';
+import { getEncaminhamentosAtendimento, getFilaConferencia } from '../services/api';
 
 const CARGOS_DEVOLUCAO = ['Atendente', 'Supervisor', 'Coordenador'];
+const CARGOS_CONFERENCIA = ['Supervisor', 'Coordenador', 'Registrador'];
 
 function Sidebar({ usuario, onLogout, onToggle }) {
   const location = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [pendentesDevolucao, setPendentesDevolucao] = useState(0);
+  const [conferencia, setConferencia] = useState({ total: 0, atrasados: 0 });
 
   // Comunica ao componente pai quando o estado muda
   useEffect(() => {
@@ -38,11 +40,36 @@ function Sidebar({ usuario, onLogout, onToggle }) {
     return () => { cancelado = true; clearInterval(intervalId); };
   }, [usuario?.cargo]);
 
+  // Contador da Fila de Conferência (badge no menu; vermelho se houver atrasado)
+  useEffect(() => {
+    if (!CARGOS_CONFERENCIA.includes(usuario?.cargo)) {
+      setConferencia({ total: 0, atrasados: 0 });
+      return;
+    }
+
+    let cancelado = false;
+    const carregarContagem = async () => {
+      try {
+        const res = await getFilaConferencia();
+        if (!cancelado && Array.isArray(res)) {
+          setConferencia({ total: res.length, atrasados: res.filter((c) => c.atrasado).length });
+        }
+      } catch {
+        // silencioso - badge apenas não atualiza neste ciclo
+      }
+    };
+
+    carregarContagem();
+    const intervalId = setInterval(carregarContagem, 60000);
+    return () => { cancelado = true; clearInterval(intervalId); };
+  }, [usuario?.cargo]);
+
   // Define itens do menu com permissões
   const menuItems = [
     { path: '/', icon: '📊', label: 'Dashboard', color: '#3b82f6', roles: ['Supervisor', 'Coordenador', 'Registrador'] },
     { path: '/protocolos', icon: '📋', label: 'Protocolos', color: '#8b5cf6', roles: ['Supervisor', 'Coordenador', 'Registrador'] },
     { path: '/fila', icon: '📥', label: 'Fila de Atendimento', color: '#f59e0b', roles: ['Supervisor', 'Coordenador', 'Registrador'] },
+    { path: '/fila-conferencia', icon: '🔎', label: 'Fila de Conferência', color: '#0ea5e9', roles: CARGOS_CONFERENCIA },
     { path: '/', icon: '🎫', label: 'Balcão de Atendimento', color: '#f59e0b', roles: ['Atendente'] },
     { path: '/devolucao', icon: '↩️', label: 'Devolução', color: '#1d4ed8', roles: ['Atendente', 'Supervisor', 'Coordenador'] },
     { path: '/servicos', icon: '⚙️', label: 'Tipos de Serviço', color: '#10b981', roles: ['Supervisor', 'Coordenador'] },
@@ -165,7 +192,12 @@ function Sidebar({ usuario, onLogout, onToggle }) {
 
         {filteredMenuItems.map((item) => {
           const active = isActive(item.path);
-          const badgeCount = item.path === '/devolucao' ? pendentesDevolucao : 0;
+          const ehConferencia = item.path === '/fila-conferencia';
+          const badgeCount = item.path === '/devolucao'
+            ? pendentesDevolucao
+            : ehConferencia ? conferencia.total : 0;
+          // Conferência: vermelho só quando há protocolo atrasado; senão azul.
+          const badgeCor = ehConferencia && conferencia.atrasados === 0 ? '#0ea5e9' : '#ef4444';
 
           return (
             <Link
@@ -218,7 +250,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
                     height: '16px',
                     padding: '0 3px',
                     borderRadius: '999px',
-                    background: '#ef4444',
+                    background: badgeCor,
                     color: 'white',
                     fontSize: '0.625rem',
                     fontWeight: '700',
@@ -248,7 +280,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
                       height: '20px',
                       padding: '0 6px',
                       borderRadius: '999px',
-                      background: '#ef4444',
+                      background: badgeCor,
                       color: 'white',
                       fontSize: '0.75rem',
                       fontWeight: '700',
