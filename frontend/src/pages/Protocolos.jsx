@@ -106,9 +106,9 @@ const formatMoeda = (valor) => {
 };
 
 const PRIORIDADE_CONFIG = {
-  1: { label: "Baixa",   cor: "#6b7280", bg: "#f3f4f6", emoji: "🔵" },
-  2: { label: "Média",   cor: "#d97706", bg: "#fef3c7", emoji: "🟡" },
-  3: { label: "Urgente", cor: "#dc2626", bg: "#fee2e2", emoji: "🔴" },
+  1: { label: "Baixa",   cor: "var(--gray-500)", bg: "var(--gray-100)", emoji: "🔵" },
+  2: { label: "Média",   cor: "var(--amber-600-texto)", bg: "var(--amber-100)", emoji: "🟡" },
+  3: { label: "Urgente", cor: "var(--red-600-texto)", bg: "var(--red-100)", emoji: "🔴" },
 };
 
 const prazoServicoLabel = (s) => {
@@ -118,15 +118,15 @@ const prazoServicoLabel = (s) => {
 };
 
 const corLinha = (p) => {
-  if (p.devolvido_por_id) return { background: "#fff7ed", borderLeft: "4px solid #f97316" };
+  if (p.devolvido_por_id) return { background: "var(--orange-50)", borderLeft: "4px solid #f97316" };
   if (["concluido","concluído","cancelado","concluido_parcial"].includes((p.status||"").toLowerCase())) return {};
   if (!p.data_vencimento) return {};
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   const venc = dataLocal(p.data_vencimento); venc.setHours(0, 0, 0, 0);
   const diff = Math.ceil((venc - hoje) / (1000 * 60 * 60 * 24));
-  if (diff < 0)  return { background: "#fff1f2", borderLeft: "4px solid #ef4444" };
-  if (diff <= 3) return { background: "#fffbeb", borderLeft: "4px solid #f59e0b" };
-  if (p.prioridade === 3) return { background: "#fff8f8", borderLeft: "4px solid #dc2626" };
+  if (diff < 0)  return { background: "var(--rose-50)", borderLeft: "4px solid #ef4444" };
+  if (diff <= 3) return { background: "var(--amber-50)", borderLeft: "4px solid #f59e0b" };
+  if (p.prioridade === 3) return { background: "var(--red-50)", borderLeft: "4px solid #dc2626" };
   return {};
 };
 
@@ -266,7 +266,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
       </div>
 
       {loading && (
-        <div style={{ textAlign: "center", padding: "3rem", color: "#666" }}>
+        <div style={{ textAlign: "center", padding: "3rem", color: "var(--gray-500)" }}>
           Carregando...
         </div>
       )}
@@ -284,7 +284,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
           >
             <div
               style={{
-                background: "#fff",
+                background: "var(--cor-superficie)",
                 borderRadius: "12px",
                 padding: "1.25rem",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
@@ -294,7 +294,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
               <div
                 style={{
                   fontSize: "0.8rem",
-                  color: "#6b7280",
+                  color: "var(--gray-500)",
                   fontWeight: 600,
                   textTransform: "uppercase",
                 }}
@@ -305,19 +305,19 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
                 style={{
                   fontSize: "1.5rem",
                   fontWeight: 700,
-                  color: "#1f2937",
+                  color: "var(--gray-800)",
                   marginTop: "0.25rem",
                 }}
               >
                 {formatMoeda(dados.totais.total_geral)}
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--gray-500)" }}>
                 {dados.totais.total_protocolos} protocolo(s)
               </div>
             </div>
             <div
               style={{
-                background: "#fff",
+                background: "var(--cor-superficie)",
                 borderRadius: "12px",
                 padding: "1.25rem",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
@@ -327,7 +327,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
               <div
                 style={{
                   fontSize: "0.8rem",
-                  color: "#6b7280",
+                  color: "var(--gray-500)",
                   fontWeight: 600,
                   textTransform: "uppercase",
                 }}
@@ -338,19 +338,19 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
                 style={{
                   fontSize: "1.5rem",
                   fontWeight: 700,
-                  color: "#d97706",
+                  color: "var(--amber-600-texto)",
                   marginTop: "0.25rem",
                 }}
               >
                 {formatMoeda(dados.totais.total_a_receber)}
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--gray-500)" }}>
                 {dados.totais.qtd_pendentes} pendente(s)
               </div>
             </div>
             <div
               style={{
-                background: "#fff",
+                background: "var(--cor-superficie)",
                 borderRadius: "12px",
                 padding: "1.25rem",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
@@ -360,7 +360,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
               <div
                 style={{
                   fontSize: "0.8rem",
-                  color: "#6b7280",
+                  color: "var(--gray-500)",
                   fontWeight: 600,
                   textTransform: "uppercase",
                 }}
@@ -371,13 +371,13 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
                 style={{
                   fontSize: "1.5rem",
                   fontWeight: 700,
-                  color: "#059669",
+                  color: "var(--emerald-600-texto)",
                   marginTop: "0.25rem",
                 }}
               >
                 {formatMoeda(dados.totais.total_recebido)}
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#6b7280" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--gray-500)" }}>
                 {dados.totais.qtd_pagos} pago(s)
               </div>
             </div>
@@ -412,10 +412,10 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
                         <td>
                           <strong>{formatMoeda(r.total_valor)}</strong>
                         </td>
-                        <td style={{ color: "#059669" }}>
+                        <td style={{ color: "var(--emerald-600-texto)" }}>
                           {formatMoeda(r.total_recebido)}
                         </td>
-                        <td style={{ color: "#d97706" }}>
+                        <td style={{ color: "var(--amber-600-texto)" }}>
                           {formatMoeda(r.total_pendente)}
                         </td>
                       </tr>
@@ -469,7 +469,7 @@ function RelatorioFinanceiro({ funcionarios, onVoltar }) {
                         </span>
                       </td>
                       <td>
-                        <strong style={{ color: "#1f2937" }}>
+                        <strong style={{ color: "var(--gray-800)" }}>
                           {formatMoeda(p.orcamento_valor)}
                         </strong>
                       </td>
@@ -1484,11 +1484,11 @@ export default function Protocolos({ usuario }) {
           </p>
         </div>
         {/* Relógio de Manaus */}
-        <div style={{ background: 'white', borderRadius: '10px', padding: '0.625rem 1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', textAlign: 'right', borderLeft: '4px solid #3b82f6', alignSelf: 'flex-start' }}>
-          <div style={{ fontSize: '0.7rem', color: '#6b7280', fontWeight: '600', textTransform: 'uppercase', marginBottom: '0.125rem' }}>
+        <div style={{ background: 'var(--cor-superficie)', borderRadius: '10px', padding: '0.625rem 1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', textAlign: 'right', borderLeft: '4px solid #3b82f6', alignSelf: 'flex-start' }}>
+          <div style={{ fontSize: '0.7rem', color: 'var(--gray-500)', fontWeight: '600', textTransform: 'uppercase', marginBottom: '0.125rem' }}>
             🕐 Horário Local
           </div>
-          <div style={{ fontSize: '1rem', fontWeight: '700', color: '#1f2937', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--gray-800)', fontVariantNumeric: 'tabular-nums' }}>
             {formatarDataHoraManaus(horaAtual)}
           </div>
         </div>
@@ -1596,11 +1596,11 @@ export default function Protocolos({ usuario }) {
             {usuario?.cargo === "Supervisor" && (
               <>
                 {selecionadosMap.size > 0 && (
-                  <span style={{ fontSize: 13, color: "#64748b", display: "flex", alignItems: "center" }}>
-                    <strong style={{ color: "#f59e0b", marginRight: 4 }}>{selecionadosMap.size}</strong> selecionado(s)
+                  <span style={{ fontSize: 13, color: "var(--slate-500)", display: "flex", alignItems: "center" }}>
+                    <strong style={{ color: "var(--amber-500-texto)", marginRight: 4 }}>{selecionadosMap.size}</strong> selecionado(s)
                     <button
                       onClick={() => setSelecionadosMap(new Map())}
-                      style={{ marginLeft: 8, fontSize: 12, color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}
+                      style={{ marginLeft: 8, fontSize: 12, color: "var(--slate-400)", background: "none", border: "none", cursor: "pointer" }}
                     >
                       Limpar seleção
                     </button>
@@ -1656,7 +1656,7 @@ export default function Protocolos({ usuario }) {
                     key={p.id}
                     style={
                       sessoesAtivas.includes(p.id)
-                        ? { ...corLinha(p), borderLeft: "5px solid #16a34a", background: "#f0fdf4" }
+                        ? { ...corLinha(p), borderLeft: "5px solid #16a34a", background: "var(--green-50)" }
                         : corLinha(p)
                     }
                   >
@@ -1675,7 +1675,7 @@ export default function Protocolos({ usuario }) {
                     <td>
                       <strong>{p.numero}</strong>
                       {p.prioridade === 3 && (
-                        <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, color: "#dc2626", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                        <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, color: "var(--red-600-texto)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                           ★ Urgente!
                         </span>
                       )}
@@ -1689,7 +1689,7 @@ export default function Protocolos({ usuario }) {
                             padding: "0.2rem 0.6rem", borderRadius: 99,
                             background: cfg.bg, color: cfg.cor,
                             fontSize: 11, fontWeight: 700,
-                            border: p.prioridade === 3 ? "1px solid #fca5a5" : "none",
+                            border: p.prioridade === 3 ? "1px solid var(--red-300)" : "none",
                             boxShadow: p.prioridade === 3 ? "0 0 6px #ef444428" : "none",
                           }}>
                             {cfg.emoji} {cfg.label}
@@ -1701,19 +1701,19 @@ export default function Protocolos({ usuario }) {
                       {p.servico_nome}
                       {p.devolvido_por_id && (
                         <div
-                          style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "#c2410c" }}
+                          style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "var(--orange-700)" }}
                           title={p.devolvido_em ? `Devolvido em ${String(p.devolvido_em).slice(0, 10)}` : undefined}
                         >
                           ↩ Devolvido por {p.devolvido_por_nome}
                         </div>
                       )}
                       {p.situacao && (
-                        <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "#4338ca" }}>
+                        <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "var(--indigo-700)" }}>
                           🗄️ {p.situacao}
                         </div>
                       )}
                       {p.conferencia_id && (
-                        <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "#0369a1" }}>
+                        <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: "var(--sky-700)" }}>
                           🔎 Na conferência - limite {formatarLimiteConferencia(p.conferencia_prazo_limite)}
                         </div>
                       )}
@@ -1723,7 +1723,7 @@ export default function Protocolos({ usuario }) {
                     <td>{String(p.data_entrada).slice(0, 10)}</td>
                     <td>
                       {!p.data_vencimento ? (
-                        <span style={{ color: "#9ca3af" }}>Sem prazo</span>
+                        <span style={{ color: "var(--gray-400)" }}>Sem prazo</span>
                       ) : (() => {
                         const hoje = new Date(); hoje.setHours(0,0,0,0);
                         const venc = dataLocal(p.data_vencimento); venc.setHours(0,0,0,0);
@@ -1732,7 +1732,7 @@ export default function Protocolos({ usuario }) {
                         return (
                           <span style={{
                             fontWeight: isAtivo && diff < 0 ? 700 : isAtivo && diff <= 3 ? 600 : "normal",
-                            color: isAtivo && diff < 0 ? "#dc2626" : isAtivo && diff <= 3 ? "#d97706" : "inherit",
+                            color: isAtivo && diff < 0 ? "var(--red-600-texto)" : isAtivo && diff <= 3 ? "var(--amber-600-texto)" : "inherit",
                           }}>
                             {String(p.data_vencimento).slice(0, 10)}
                             {isAtivo && diff < 0 && <span style={{ marginLeft: 4, fontSize: 10 }}>⚠️ VENCIDO</span>}
@@ -1744,12 +1744,12 @@ export default function Protocolos({ usuario }) {
                     </td>
                     <td>
                       {p.tem_orcamento ? (
-                        <span style={{ color: "#059669", fontWeight: 600 }}>
+                        <span style={{ color: "var(--emerald-600-texto)", fontWeight: 600 }}>
                           {formatMoeda(p.orcamento_valor)}
                           {p.orcamento_pago && " ✅"}
                         </span>
                       ) : (
-                        <span style={{ color: "#9ca3af" }}>-</span>
+                        <span style={{ color: "var(--gray-400)" }}>-</span>
                       )}
                     </td>
                     <td>
@@ -1787,7 +1787,7 @@ export default function Protocolos({ usuario }) {
                         {p.status === "andamento" && (
                           <button
                             className="btn-action"
-                            style={{ background: "#d1fae5", color: "#065f46", fontWeight: 700 }}
+                            style={{ background: "var(--emerald-100)", color: "var(--emerald-800)", fontWeight: 700 }}
                             onClick={() => concluirParcial(p.id)}
                             title="Concluir Parcial (registra produtividade, protocolo fica disponível)"
                           >
@@ -1807,7 +1807,7 @@ export default function Protocolos({ usuario }) {
                         {p.status === "andamento" && (
                           <button
                             className="btn-action"
-                            style={{ background: '#ede9fe', color: '#7c3aed' }}
+                            style={{ background: 'var(--violet-100)', color: 'var(--violet-600-texto)' }}
                             onClick={() => abrirTransferencia(p)}
                             title="Transferir responsável"
                           >
@@ -1818,7 +1818,7 @@ export default function Protocolos({ usuario }) {
                           sessoesAtivas.includes(p.id) ? (
                             <button
                               className="btn-action"
-                              style={{ background: "#fef3c7", color: "#d97706", fontWeight: 700 }}
+                              style={{ background: "var(--amber-100)", color: "var(--amber-600-texto)", fontWeight: 700 }}
                               onClick={() => abrirModalPausa(p)}
                               disabled={salvandoSessao}
                               title="Pausar sessão (nota obrigatória)"
@@ -1828,7 +1828,7 @@ export default function Protocolos({ usuario }) {
                           ) : (
                             <button
                               className="btn-action"
-                              style={{ background: "#dcfce7", color: "#16a34a", fontWeight: 700 }}
+                              style={{ background: "var(--green-100)", color: "var(--green-600-texto)", fontWeight: 700 }}
                               onClick={() => handleIniciarSessao(p)}
                               disabled={salvandoSessao}
                               title="Iniciar sessão de trabalho"
@@ -1851,7 +1851,7 @@ export default function Protocolos({ usuario }) {
                           Number(p.responsavel_id) === Number(usuario?.id) && !p.devolvido_por_id && (
                           <button
                             className="btn-action"
-                            style={{ background: "#ffedd5", color: "#c2410c" }}
+                            style={{ background: "var(--orange-100)", color: "var(--orange-700)" }}
                             onClick={() => abrirDevolver(p)}
                             title="Devolver para a coordenação"
                           >
@@ -1863,7 +1863,7 @@ export default function Protocolos({ usuario }) {
                           Number(p.responsavel_id) === Number(usuario?.id) && (
                           <button
                             className="btn-action"
-                            style={{ background: "#e0e7ff", color: "#4338ca" }}
+                            style={{ background: "var(--indigo-100)", color: "var(--indigo-700)" }}
                             onClick={() => transferirArquivo(p)}
                             disabled={enviandoArquivo === p.id}
                             title="Transferir para o setor Arquivo"
@@ -1876,7 +1876,7 @@ export default function Protocolos({ usuario }) {
                             (usuario?.cargo === "Registrador" && Number(p.responsavel_id) === Number(usuario?.id))) && (
                           <button
                             className="btn-action"
-                            style={{ background: "#e0f2fe", color: "#0369a1" }}
+                            style={{ background: "var(--sky-100)", color: "var(--sky-700)" }}
                             onClick={() => enviarConferencia(p)}
                             title="Enviar para Conferência"
                           >
@@ -1888,7 +1888,7 @@ export default function Protocolos({ usuario }) {
                             (usuario?.cargo === "Registrador" && Number(p.responsavel_id) === Number(usuario?.id))) && (
                           <button
                             className="btn-action"
-                            style={{ background: "#dbeafe", color: "#1d4ed8" }}
+                            style={{ background: "var(--blue-100)", color: "var(--blue-700)" }}
                             onClick={() => abrirEnviarAtendimento(p)}
                             title="Enviar para Atendimento"
                           >
@@ -1942,9 +1942,9 @@ export default function Protocolos({ usuario }) {
                     required
                     style={{ borderColor: numeroStatus === "existente" ? "#f59e0b" : numeroStatus === "novo" ? "#10b981" : undefined }}
                   />
-                  {verificandoNumero && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 13, color: "#94a3b8" }}>⏳</span>}
-                  {!verificandoNumero && numeroStatus === "novo" && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: "#10b981", fontWeight: 600 }}>✓ Novo</span>}
-                  {!verificandoNumero && numeroStatus === "existente" && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: "#f59e0b", fontWeight: 600 }}>⚠️ Já existe</span>}
+                  {verificandoNumero && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 13, color: "var(--slate-400)" }}>⏳</span>}
+                  {!verificandoNumero && numeroStatus === "novo" && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: "var(--emerald-500-texto)", fontWeight: 600 }}>✓ Novo</span>}
+                  {!verificandoNumero && numeroStatus === "existente" && <span style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 12, color: "var(--amber-500-texto)", fontWeight: 600 }}>⚠️ Já existe</span>}
                 </div>
               </div>
 
@@ -2008,8 +2008,8 @@ export default function Protocolos({ usuario }) {
                 <div
                   className="info-box"
                   style={{
-                    background: "#f0f9ff",
-                    border: "1px solid #bae6fd",
+                    background: "var(--sky-50)",
+                    border: "1px solid var(--sky-200)",
                     padding: "0.75rem",
                     borderRadius: "6px",
                     marginBottom: "1rem",
@@ -2034,9 +2034,9 @@ export default function Protocolos({ usuario }) {
                           flex: 1,
                           padding: "0.6rem",
                           borderRadius: 10,
-                          border: ativo ? `2px solid ${cfg.cor}` : "2px solid #e5e7eb",
-                          background: ativo ? cfg.bg : "white",
-                          color: ativo ? cfg.cor : "#6b7280",
+                          border: ativo ? `2px solid ${cfg.cor}` : "2px solid var(--gray-200)",
+                          background: ativo ? cfg.bg : "var(--cor-superficie)",
+                          color: ativo ? cfg.cor : "var(--gray-500)",
                           fontWeight: ativo ? 700 : 500,
                           fontSize: 13,
                           cursor: "pointer",
@@ -2119,7 +2119,7 @@ export default function Protocolos({ usuario }) {
                   {form.orcamento_valor && (
                     <small
                       style={{
-                        color: "#059669",
+                        color: "var(--emerald-600-texto)",
                         marginTop: "0.25rem",
                         display: "block",
                       }}
@@ -2219,7 +2219,7 @@ export default function Protocolos({ usuario }) {
                   style={{
                     display: "block",
                     marginTop: "0.25rem",
-                    color: "#666",
+                    color: "var(--gray-500)",
                   }}
                 >
                   Se desmarcado, mantém o prazo atual.
@@ -2267,7 +2267,7 @@ export default function Protocolos({ usuario }) {
               style={{
                 display: "flex",
                 gap: "1rem",
-                borderBottom: "2px solid #e0e0e0",
+                borderBottom: "2px solid var(--gray-200)",
                 marginBottom: "1rem",
               }}
             >
@@ -2340,7 +2340,7 @@ export default function Protocolos({ usuario }) {
                     <p
                       style={{
                         textAlign: "center",
-                        color: "#666",
+                        color: "var(--gray-500)",
                         padding: "2rem",
                       }}
                     >
@@ -2351,8 +2351,8 @@ export default function Protocolos({ usuario }) {
                     <div
                       key={nota.id}
                       style={{
-                        background: "#f9fafb",
-                        border: "1px solid #e5e7eb",
+                        background: "var(--gray-50)",
+                        border: "1px solid var(--gray-200)",
                         borderRadius: "8px",
                         padding: "1rem",
                         marginBottom: "0.75rem",
@@ -2360,12 +2360,12 @@ export default function Protocolos({ usuario }) {
                     >
                       <div style={{ marginBottom: "0.5rem" }}>
                         <strong>{nota.usuario_nome || "Usuário"}</strong>{" "}
-                        <span style={{ color: "#666", fontSize: "0.85rem" }}>
+                        <span style={{ color: "var(--gray-500)", fontSize: "0.85rem" }}>
                           ({nota.usuario_setor || nota.usuario_cargo || "Cargo"}
                           )
                         </span>
                         <br />
-                        <small style={{ color: "#999" }}>
+                        <small style={{ color: "var(--gray-400)" }}>
                           {formatDateTime(nota.created_at)}
                         </small>
                       </div>
@@ -2382,7 +2382,7 @@ export default function Protocolos({ usuario }) {
                   <p
                     style={{
                       textAlign: "center",
-                      color: "#666",
+                      color: "var(--gray-500)",
                       padding: "2rem",
                     }}
                   >
@@ -2393,8 +2393,8 @@ export default function Protocolos({ usuario }) {
                   <div
                     key={h.id}
                     style={{
-                      background: "#fefefe",
-                      border: "1px solid #e5e7eb",
+                      background: "var(--cor-superficie)",
+                      border: "1px solid var(--gray-200)",
                       borderLeft: "4px solid #16a34a",
                       borderRadius: "4px",
                       padding: "1rem",
@@ -2408,14 +2408,14 @@ export default function Protocolos({ usuario }) {
                         marginBottom: "0.5rem",
                       }}
                     >
-                      <strong style={{ color: "#16a34a" }}>{h.acao}</strong>
-                      <small style={{ color: "#999" }}>
+                      <strong style={{ color: "var(--green-600-texto)" }}>{h.acao}</strong>
+                      <small style={{ color: "var(--gray-400)" }}>
                         {formatDateTime(h.created_at)}
                       </small>
                     </div>
                     <div style={{ marginBottom: "0.25rem" }}>{h.descricao}</div>
                     {h.usuario_nome && (
-                      <small style={{ color: "#666" }}>
+                      <small style={{ color: "var(--gray-500)" }}>
                         Por: {h.usuario_nome}{" "}
                         {h.usuario_setor && `(${h.usuario_setor})`} -{" "}
                         {h.usuario_email}
@@ -2442,12 +2442,12 @@ export default function Protocolos({ usuario }) {
       {/* ===== TELA FILA DE ATENDIMENTO ===== */}
       {verFila && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1100, display: "flex", alignItems: "flex-start", justifyContent: "flex-end" }}>
-          <div style={{ width: "min(640px, 100vw)", height: "100vh", background: "white", display: "flex", flexDirection: "column", boxShadow: "-4px 0 24px rgba(0,0,0,0.15)" }}>
+          <div style={{ width: "min(640px, 100vw)", height: "100vh", background: "var(--cor-superficie)", display: "flex", flexDirection: "column", boxShadow: "-4px 0 24px rgba(0,0,0,0.15)" }}>
             {/* Header */}
-            <div style={{ padding: "1.5rem", borderBottom: "1px solid #f3f4f6", display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(135deg, #fffbeb, #fef3c7)" }}>
+            <div style={{ padding: "1.5rem", borderBottom: "1px solid var(--gray-100)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(135deg, var(--amber-50), var(--amber-100))" }}>
               <div>
-                <h2 style={{ margin: 0, color: "#92400e", fontSize: "1.25rem" }}>🎫 Fila de Atendimento</h2>
-                <p style={{ margin: 0, color: "#a16207", fontSize: 13 }}>{fila.length} protocolo(s) aguardando</p>
+                <h2 style={{ margin: 0, color: "var(--amber-800)", fontSize: "1.25rem" }}>🎫 Fila de Atendimento</h2>
+                <p style={{ margin: 0, color: "var(--yellow-700)", fontSize: 13 }}>{fila.length} protocolo(s) aguardando</p>
               </div>
               <div style={{ display: "flex", gap: "0.75rem" }}>
                 <button className="btn btn-primary" onClick={abrirModalAtendimento}>➕ Novo na Fila</button>
@@ -2458,23 +2458,23 @@ export default function Protocolos({ usuario }) {
             {/* Lista */}
             <div style={{ flex: 1, overflowY: "auto", padding: "1rem" }}>
               {loadingFila ? (
-                <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>Carregando...</div>
+                <div style={{ textAlign: "center", padding: "3rem", color: "var(--slate-400)" }}>Carregando...</div>
               ) : fila.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "3rem" }}>
                   <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>✅</div>
-                  <div style={{ color: "#64748b", fontWeight: 600 }}>Fila vazia! Nenhum protocolo aguardando.</div>
+                  <div style={{ color: "var(--slate-500)", fontWeight: 600 }}>Fila vazia! Nenhum protocolo aguardando.</div>
                 </div>
               ) : (
                 fila.map((p) => {
                   const cfg = PRIORIDADE_CONFIG[p.prioridade] || PRIORIDADE_CONFIG[2];
                   return (
                     <div key={p.id} style={{
-                      border: `1px solid ${p.prioridade === 3 ? "#fca5a5" : "#e5e7eb"}`,
+                      border: `1px solid ${p.prioridade === 3 ? "var(--red-300)" : "var(--gray-200)"}`,
                       borderLeft: `4px solid ${cfg.cor}`,
                       borderRadius: 12,
                       padding: "1rem 1.25rem",
                       marginBottom: "0.75rem",
-                      background: p.prioridade === 3 ? "#fff8f8" : "white",
+                      background: p.prioridade === 3 ? "var(--red-50)" : "var(--cor-superficie)",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -2487,10 +2487,10 @@ export default function Protocolos({ usuario }) {
                             {cfg.emoji} {cfg.label}
                           </span>
                         </div>
-                        <div style={{ fontSize: 13, color: "#64748b" }}>{p.servico_nome}</div>
-                        {p.nome_cliente && <div style={{ fontSize: 13, color: "#374151", fontWeight: 500, marginTop: 2 }}>👤 {p.nome_cliente}</div>}
-                        {p.observacoes && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, fontStyle: "italic" }}>{p.observacoes}</div>}
-                        <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>Entrada: {String(p.data_entrada).slice(0, 10)}</div>
+                        <div style={{ fontSize: 13, color: "var(--slate-500)" }}>{p.servico_nome}</div>
+                        {p.nome_cliente && <div style={{ fontSize: 13, color: "var(--gray-700)", fontWeight: 500, marginTop: 2 }}>👤 {p.nome_cliente}</div>}
+                        {p.observacoes && <div style={{ fontSize: 12, color: "var(--slate-400)", marginTop: 2, fontStyle: "italic" }}>{p.observacoes}</div>}
+                        <div style={{ fontSize: 11, color: "var(--slate-400)", marginTop: 4 }}>Entrada: {String(p.data_entrada).slice(0, 10)}</div>
                       </div>
                       <button
                         className="btn btn-primary"
@@ -2540,7 +2540,7 @@ export default function Protocolos({ usuario }) {
                   const ativo = Number(formAtend.prioridade) === nivel;
                   return (
                     <button key={nivel} type="button" onClick={() => setFormAtend({ ...formAtend, prioridade: nivel })}
-                      style={{ flex: 1, padding: "0.6rem", borderRadius: 10, border: ativo ? `2px solid ${cfg.cor}` : "2px solid #e5e7eb", background: ativo ? cfg.bg : "white", color: ativo ? cfg.cor : "#6b7280", fontWeight: ativo ? 700 : 500, fontSize: 13, cursor: "pointer" }}>
+                      style={{ flex: 1, padding: "0.6rem", borderRadius: 10, border: ativo ? `2px solid ${cfg.cor}` : "2px solid var(--gray-200)", background: ativo ? cfg.bg : "var(--cor-superficie)", color: ativo ? cfg.cor : "var(--gray-500)", fontWeight: ativo ? 700 : 500, fontSize: 13, cursor: "pointer" }}>
                       {cfg.emoji} {cfg.label}
                     </button>
                   );
@@ -2571,12 +2571,12 @@ export default function Protocolos({ usuario }) {
               <span style={{ fontSize: "3rem" }}>📥</span>
             </div>
             <h2 style={{ textAlign: "center", marginBottom: "0.5rem" }}>Puxar Protocolo</h2>
-            <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.5rem" }}>
+            <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.5rem" }}>
               Protocolo <strong>#{protocoloPuxar.numero || protocoloPuxar.id}</strong>
               {protocoloPuxar.nome_cliente && <> — <strong>{protocoloPuxar.nome_cliente}</strong></>}
               <br />Deseja puxar este protocolo para você?
             </p>
-            <div style={{ background: "#dbeafe", border: "1px solid #93c5fd", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.5rem", fontSize: 13, color: "#1e40af" }}>
+            <div style={{ background: "var(--blue-100)", border: "1px solid var(--blue-300)", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.5rem", fontSize: 13, color: "var(--blue-800)" }}>
               💡 O protocolo irá para <strong>Em andamento</strong> e ficará visível na sua lista.
             </div>
             <div className="modal-actions">
@@ -2598,13 +2598,13 @@ export default function Protocolos({ usuario }) {
                 <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
                   <span style={{ fontSize: '3rem' }}>✅</span>
                 </div>
-                <h2 style={{ textAlign: 'center', color: '#1e293b', marginBottom: '0.5rem' }}>Protocolo já concluído</h2>
-                <p style={{ textAlign: 'center', color: '#64748b', marginBottom: '1.5rem', fontSize: 14 }}>
+                <h2 style={{ textAlign: 'center', color: 'var(--slate-800)', marginBottom: '0.5rem' }}>Protocolo já concluído</h2>
+                <p style={{ textAlign: 'center', color: 'var(--slate-500)', marginBottom: '1.5rem', fontSize: 14 }}>
                   Este protocolo foi concluído pelo registrador <strong>{conflitoInfo.responsavel_nome}</strong>.
                   <br />Selecione o novo serviço para reabri-lo.
                 </p>
                 <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ fontWeight: 600, fontSize: 14, color: '#374151', display: 'block', marginBottom: 6 }}>Novo Serviço *</label>
+                  <label style={{ fontWeight: 600, fontSize: 14, color: 'var(--gray-700)', display: 'block', marginBottom: 6 }}>Novo Serviço *</label>
                   <select
                     className="form-select"
                     value={conflitoInfo.novo_servico_id || ""}
@@ -2616,7 +2616,7 @@ export default function Protocolos({ usuario }) {
                     ))}
                   </select>
                 </div>
-                <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: 13, color: '#92400e' }}>
+                <div style={{ background: 'var(--amber-100)', border: '1px solid #f59e0b', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: 13, color: 'var(--amber-800)' }}>
                   ⚠️ A produtividade de <strong>{conflitoInfo.responsavel_nome}</strong> será mantida. O prazo será recalculado com base no novo serviço.
                 </div>
                 <div className="modal-actions">
@@ -2639,11 +2639,11 @@ export default function Protocolos({ usuario }) {
                 <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
                   <span style={{ fontSize: '3rem' }}>⚠️</span>
                 </div>
-                <h2 style={{ textAlign: 'center', color: '#1e293b', marginBottom: '0.5rem' }}>Protocolo em andamento</h2>
-                <p style={{ textAlign: 'center', color: '#64748b', marginBottom: '1.5rem', fontSize: 14 }}>
+                <h2 style={{ textAlign: 'center', color: 'var(--slate-800)', marginBottom: '0.5rem' }}>Protocolo em andamento</h2>
+                <p style={{ textAlign: 'center', color: 'var(--slate-500)', marginBottom: '1.5rem', fontSize: 14 }}>
                   Este protocolo já existe e está <strong>em andamento</strong> com o registrador <strong>{conflitoInfo.responsavel_nome}</strong>.
                 </p>
-                <div style={{ background: '#dbeafe', border: '1px solid #93c5fd', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: 13, color: '#1e40af' }}>
+                <div style={{ background: 'var(--blue-100)', border: '1px solid var(--blue-300)', borderRadius: 8, padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: 13, color: 'var(--blue-800)' }}>
                   💡 Para assumir este protocolo, solicite ao registrador <strong>{conflitoInfo.responsavel_nome}</strong> ou ao Supervisor/Coordenador que realize a transferência.
                 </div>
                 <div className="modal-actions">
@@ -2665,11 +2665,11 @@ export default function Protocolos({ usuario }) {
               <span style={{ fontSize: "2.5rem" }}>⏸</span>
             </div>
             <h2 style={{ textAlign: "center", marginBottom: "0.25rem" }}>Pausar Sessão</h2>
-            <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+            <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
               Protocolo <strong>{protocoloPausaSel.numero}</strong>
             </p>
 
-            <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.25rem", fontSize: 13, color: "#92400e" }}>
+            <div style={{ background: "var(--amber-100)", border: "1px solid #f59e0b", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.25rem", fontSize: 13, color: "var(--amber-800)" }}>
               ⚠️ A nota é <strong>obrigatória</strong>. Descreva o que foi feito e o que está pendente.
             </div>
 
@@ -2686,7 +2686,7 @@ export default function Protocolos({ usuario }) {
                   required
                   autoFocus
                 />
-                <small style={{ color: "#6b7280", marginTop: "0.25rem", display: "block" }}>
+                <small style={{ color: "var(--gray-500)", marginTop: "0.25rem", display: "block" }}>
                   {notaPausa.length} caractere(s)
                 </small>
               </div>
@@ -2714,7 +2714,7 @@ export default function Protocolos({ usuario }) {
         <div className="modal-overlay" onClick={fecharModalOrcamento}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <h2>💰 Orçamento e Prioridade</h2>
-            <p style={{ color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+            <p style={{ color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
               Protocolo <strong>{protocoloOrcamentoSel.numero}</strong>
             </p>
 
@@ -2733,9 +2733,9 @@ export default function Protocolos({ usuario }) {
                         onClick={() => setFormOrcamento({ ...formOrcamento, prioridade: nivel })}
                         style={{
                           flex: 1, padding: "0.6rem", borderRadius: 10,
-                          border: ativo ? `2px solid ${cfg.cor}` : "2px solid #e5e7eb",
-                          background: ativo ? cfg.bg : "white",
-                          color: ativo ? cfg.cor : "#6b7280",
+                          border: ativo ? `2px solid ${cfg.cor}` : "2px solid var(--gray-200)",
+                          background: ativo ? cfg.bg : "var(--cor-superficie)",
+                          color: ativo ? cfg.cor : "var(--gray-500)",
                           fontWeight: ativo ? 700 : 500, fontSize: 13, cursor: "pointer",
                         }}
                       >
@@ -2775,7 +2775,7 @@ export default function Protocolos({ usuario }) {
                     style={{ borderColor: "#10b981" }}
                   />
                   {formOrcamento.orcamento_valor && (
-                    <small style={{ color: "#059669", marginTop: "0.25rem", display: "block" }}>
+                    <small style={{ color: "var(--emerald-600-texto)", marginTop: "0.25rem", display: "block" }}>
                       {formatMoeda(parseFloat(formOrcamento.orcamento_valor))}
                     </small>
                   )}
@@ -2800,7 +2800,7 @@ export default function Protocolos({ usuario }) {
         <div className="modal-overlay" onClick={fecharTransferencia}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <h2>🔄 Transferir Protocolo</h2>
-            <p style={{ color: '#64748b', marginBottom: '1.25rem', fontSize: 14 }}>
+            <p style={{ color: 'var(--slate-500)', marginBottom: '1.25rem', fontSize: 14 }}>
               Protocolo <strong>{transfProtocolo.numero}</strong> — responsável atual: <strong>{transfProtocolo.responsavel_nome}</strong>
             </p>
 
@@ -2845,7 +2845,7 @@ export default function Protocolos({ usuario }) {
         <div className="modal-overlay" onClick={fecharDevolver}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <h2>↩ Devolver Protocolo</h2>
-            <p style={{ color: '#64748b', marginBottom: '1.25rem', fontSize: 14 }}>
+            <p style={{ color: 'var(--slate-500)', marginBottom: '1.25rem', fontSize: 14 }}>
               Protocolo <strong>{devolverProtocoloSel.numero}</strong> será transferido para quem você escolher,
               sinalizado como devolvido por <strong>{usuario?.nome}</strong>.
             </p>
@@ -2891,7 +2891,7 @@ export default function Protocolos({ usuario }) {
         <div className="modal-overlay" onClick={fecharModalDistribuir}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
             <h2>📤 Distribuir Protocolos</h2>
-            <p style={{ color: '#64748b', marginBottom: '1rem', fontSize: 14 }}>
+            <p style={{ color: 'var(--slate-500)', marginBottom: '1rem', fontSize: 14 }}>
               Busque e adicione os protocolos que quer distribuir, confira a lista e confirme no final.
             </p>
 
@@ -2908,14 +2908,14 @@ export default function Protocolos({ usuario }) {
             </div>
 
             {buscaDistribuir.trim().length >= 2 && (
-              <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, maxHeight: 160, overflowY: 'auto', marginBottom: '1rem' }}>
+              <div style={{ border: '1px solid var(--gray-200)', borderRadius: 8, maxHeight: 160, overflowY: 'auto', marginBottom: '1rem' }}>
                 {buscandoDistribuir ? (
-                  <div style={{ padding: '0.75rem', fontSize: 13, color: '#94a3b8', textAlign: 'center' }}>Buscando...</div>
+                  <div style={{ padding: '0.75rem', fontSize: 13, color: 'var(--slate-400)', textAlign: 'center' }}>Buscando...</div>
                 ) : resultadosBuscaDistribuir.length === 0 ? (
-                  <div style={{ padding: '0.75rem', fontSize: 13, color: '#94a3b8', textAlign: 'center' }}>Nenhum protocolo encontrado.</div>
+                  <div style={{ padding: '0.75rem', fontSize: 13, color: 'var(--slate-400)', textAlign: 'center' }}>Nenhum protocolo encontrado.</div>
                 ) : (
                   resultadosBuscaDistribuir.map((p) => (
-                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0.75rem', borderBottom: '1px solid #f1f5f9', fontSize: 13 }}>
+                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--slate-100)', fontSize: 13 }}>
                       <span>
                         <strong>#{p.numero}</strong> — {p.servico_nome} — {p.responsavel_nome} — {statusLabel(p.status)}
                       </span>
@@ -2939,20 +2939,20 @@ export default function Protocolos({ usuario }) {
                 Protocolos selecionados ({selecionadosMap.size})
               </label>
               {selecionadosMap.size === 0 ? (
-                <div style={{ fontSize: 13, color: '#94a3b8', padding: '0.5rem 0' }}>
+                <div style={{ fontSize: 13, color: 'var(--slate-400)', padding: '0.5rem 0' }}>
                   Nenhum protocolo adicionado ainda — busque acima ou marque direto na tabela.
                 </div>
               ) : (
-                <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, maxHeight: 160, overflowY: 'auto' }}>
+                <div style={{ border: '1px solid var(--gray-200)', borderRadius: 8, maxHeight: 160, overflowY: 'auto' }}>
                   {[...selecionadosMap.values()].map((p) => (
-                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0.75rem', borderBottom: '1px solid #f1f5f9', fontSize: 13 }}>
+                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--slate-100)', fontSize: 13 }}>
                       <span>
                         <strong>#{p.numero}</strong> — {p.servico_nome} — {p.responsavel_nome}
                       </span>
                       <button
                         type="button"
                         onClick={() => toggleSelecionado(p)}
-                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 13 }}
+                        style={{ background: 'none', border: 'none', color: 'var(--red-500-texto)', cursor: 'pointer', fontSize: 13 }}
                         title="Remover"
                       >
                         ✕
@@ -2991,7 +2991,7 @@ export default function Protocolos({ usuario }) {
                   <option key={s.id} value={s.id}>{s.nome}</option>
                 ))}
               </select>
-              <small style={{ display: "block", marginTop: "0.25rem", color: "#666" }}>
+              <small style={{ display: "block", marginTop: "0.25rem", color: "var(--gray-500)" }}>
                 Esse serviço será aplicado a todos os protocolos selecionados.
               </small>
             </div>
@@ -3019,7 +3019,7 @@ export default function Protocolos({ usuario }) {
         <div className="modal-overlay" onClick={fecharEnviarAtendimento}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440 }}>
             <h2>📨 Enviar para Atendimento</h2>
-            <p style={{ color: '#64748b', marginBottom: '1.25rem', fontSize: 14 }}>
+            <p style={{ color: 'var(--slate-500)', marginBottom: '1.25rem', fontSize: 14 }}>
               Protocolo <strong>#{atendimentoProtocoloSel.numero}</strong> será encaminhado ao setor de
               Atendimento, com status <strong>Pendente de Devolução</strong> até lá.
             </p>

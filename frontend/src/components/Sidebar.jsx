@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getEncaminhamentosAtendimento, getFilaConferencia } from '../services/api';
+import { obterTema, alternarTema } from '../utils/tema';
 
 const CARGOS_DEVOLUCAO = ['Atendente', 'Supervisor', 'Coordenador'];
 const CARGOS_CONFERENCIA = ['Supervisor', 'Coordenador', 'Registrador'];
@@ -10,6 +11,10 @@ function Sidebar({ usuario, onLogout, onToggle }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [pendentesDevolucao, setPendentesDevolucao] = useState(0);
   const [conferencia, setConferencia] = useState({ total: 0, atrasados: 0 });
+  const [tema, setTema] = useState(obterTema);
+  // A tela do Atendente ainda não tem tema escuro: o botão só aparece para os demais cargos.
+  const podeTrocarTema = usuario?.cargo !== 'Atendente';
+  const temaEscuro = tema === 'escuro';
 
   // Comunica ao componente pai quando o estado muda
   useEffect(() => {
@@ -92,7 +97,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
     <div style={{
       width: isCollapsed ? '80px' : '280px',
       height: '100vh',
-      background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
+      background: 'linear-gradient(180deg, var(--cor-superficie) 0%, var(--slate-50) 100%)',
       display: 'flex',
       flexDirection: 'column',
       position: 'fixed',
@@ -100,13 +105,13 @@ function Sidebar({ usuario, onLogout, onToggle }) {
       top: 0,
       boxShadow: '2px 0 16px rgba(0, 0, 0, 0.06)',
       zIndex: 1000,
-      borderRight: '1px solid #e2e8f0',
+      borderRight: '1px solid var(--slate-200)',
       transition: 'width 0.3s ease'
     }}>
       {/* Logo/Header */}
       <div style={{
         padding: isCollapsed ? '1.5rem 0.75rem' : '2rem 1.5rem 1.5rem',
-        borderBottom: '1px solid #e2e8f0',
+        borderBottom: '1px solid var(--slate-200)',
         position: 'relative'
       }}>
         {/* Botão de Recolher */}
@@ -119,8 +124,8 @@ function Sidebar({ usuario, onLogout, onToggle }) {
             width: '24px',
             height: '24px',
             borderRadius: '50%',
-            background: 'white',
-            border: '2px solid #e2e8f0',
+            background: 'var(--cor-superficie)',
+            border: '2px solid var(--slate-200)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -134,7 +139,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
             e.currentTarget.style.transform = 'scale(1.1)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = '#e2e8f0';
+            e.currentTarget.style.borderColor = 'var(--slate-200)';
             e.currentTarget.style.transform = 'scale(1)';
           }}
         >
@@ -157,7 +162,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
           <h1 style={{
             fontSize: isCollapsed ? '1rem' : '1.375rem',
             fontWeight: '700',
-            color: '#1e293b',
+            color: 'var(--slate-800)',
             margin: 0,
             lineHeight: 1.2,
             transition: 'font-size 0.3s ease'
@@ -178,7 +183,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
           <div style={{
             fontSize: '0.7rem',
             fontWeight: '700',
-            color: '#94a3b8',
+            color: 'var(--slate-400)',
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
             padding: '0 0.75rem',
@@ -213,9 +218,9 @@ function Sidebar({ usuario, onLogout, onToggle }) {
                 marginBottom: '0.375rem',
                 borderRadius: '12px',
                 textDecoration: 'none',
-                color: active ? '#1e293b' : '#64748b',
-                background: active ? '#f1f5f9' : 'transparent',
-                border: active ? '1px solid #e2e8f0' : '1px solid transparent',
+                color: active ? 'var(--slate-800)' : 'var(--slate-500)',
+                background: active ? 'var(--slate-100)' : 'transparent',
+                border: active ? '1px solid var(--slate-200)' : '1px solid transparent',
                 transition: 'all 0.2s ease',
                 fontWeight: active ? '600' : '500',
                 fontSize: '0.9375rem',
@@ -223,14 +228,14 @@ function Sidebar({ usuario, onLogout, onToggle }) {
               }}
               onMouseEnter={(e) => {
                 if (!active) {
-                  e.currentTarget.style.background = '#f8fafc';
-                  e.currentTarget.style.color = '#334155';
+                  e.currentTarget.style.background = 'var(--slate-50)';
+                  e.currentTarget.style.color = 'var(--slate-700)';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!active) {
                   e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = '#64748b';
+                  e.currentTarget.style.color = 'var(--slate-500)';
                 }
               }}
             >
@@ -326,8 +331,8 @@ function Sidebar({ usuario, onLogout, onToggle }) {
       {/* User Profile */}
       <div style={{
         padding: isCollapsed ? '1rem 0.75rem' : '1.5rem',
-        borderTop: '1px solid #e2e8f0',
-        background: '#fafbfc'
+        borderTop: '1px solid var(--slate-200)',
+        background: 'var(--gray-50)'
       }}>
         <div style={{
           display: 'flex',
@@ -363,7 +368,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
               <div style={{
                 fontSize: '0.9375rem',
                 fontWeight: '600',
-                color: '#1e293b',
+                color: 'var(--slate-800)',
                 marginBottom: '0.25rem',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -373,7 +378,7 @@ function Sidebar({ usuario, onLogout, onToggle }) {
               </div>
               <div style={{
                 fontSize: '0.75rem',
-                color: '#64748b',
+                color: 'var(--slate-500)',
                 fontWeight: '500'
               }}>
                 {usuario?.cargo || 'Supervisor'}
@@ -381,6 +386,35 @@ function Sidebar({ usuario, onLogout, onToggle }) {
             </div>
           )}
         </div>
+
+        {podeTrocarTema && (
+          <button
+            type="button"
+            className="btn-tema-sidebar"
+            onClick={() => setTema(alternarTema())}
+            aria-label={temaEscuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
+            title={temaEscuro ? 'Tema claro' : 'Tema escuro'}
+            style={{
+              width: '100%',
+              padding: '0.75rem 1rem',
+              marginBottom: '0.625rem',
+              background: 'var(--cor-superficie)',
+              color: 'var(--slate-700)',
+              border: '1px solid var(--slate-300)',
+              borderRadius: '10px',
+              fontSize: '0.9375rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem'
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: '1.125rem' }}>{temaEscuro ? '☀️' : '🌙'}</span>
+            {!isCollapsed && <span>{temaEscuro ? 'Tema claro' : 'Tema escuro'}</span>}
+          </button>
+        )}
 
         <button
           onClick={onLogout}

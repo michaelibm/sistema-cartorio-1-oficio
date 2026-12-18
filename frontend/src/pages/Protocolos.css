@@ -3,7 +3,7 @@
 /* Container principal */
 .protocolos-container {
   padding: 2rem;
-  background: #f9fafb;
+  background: var(--cor-fundo);
   min-height: 100vh;
 }
 
@@ -15,18 +15,18 @@
 .protocolos-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--gray-800);
   margin-bottom: 0.5rem;
 }
 
 .protocolos-subtitle {
-  color: #6b7280;
+  color: var(--gray-500);
   font-size: 1rem;
 }
 
 /* Card principal */
 .protocolos-card {
-  background: white;
+  background: var(--cor-superficie);
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   overflow: hidden;
@@ -35,7 +35,7 @@
 /* Header do card */
 .card-header-protocolos {
   padding: 1.5rem;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--gray-100);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -46,7 +46,7 @@
 .card-title-protocolos {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gray-800);
 }
 
 /* Área de filtros */
@@ -60,11 +60,11 @@
 /* Inputs modernos */
 .input-moderno {
   padding: 0.625rem 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gray-200);
   border-radius: 10px;
   font-size: 0.9375rem;
   transition: all 0.2s ease;
-  background: white;
+  background: var(--cor-superficie);
 }
 
 .input-moderno:focus {
@@ -74,17 +74,17 @@
 }
 
 .input-moderno::placeholder {
-  color: #9ca3af;
+  color: var(--gray-400);
 }
 
 /* Select moderno */
 .select-moderno {
   padding: 0.625rem 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gray-200);
   border-radius: 10px;
   font-size: 0.9375rem;
   transition: all 0.2s ease;
-  background: white;
+  background: var(--cor-superficie);
   cursor: pointer;
 }
 
@@ -148,8 +148,8 @@
 }
 
 .table-moderno thead {
-  background: #f9fafb;
-  border-bottom: 2px solid #f3f4f6;
+  background: var(--gray-50);
+  border-bottom: 2px solid var(--gray-100);
 }
 
 .table-moderno th {
@@ -157,23 +157,23 @@
   text-align: left;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--gray-500);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .table-moderno tbody tr {
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--gray-100);
   transition: background 0.15s ease;
 }
 
 .table-moderno tbody tr:hover {
-  background: #f9fafb;
+  background: var(--gray-50);
 }
 
 .table-moderno td {
   padding: 1rem 1.5rem;
-  color: #4b5563;
+  color: var(--gray-600);
   font-size: 0.9375rem;
 }
 
@@ -187,28 +187,28 @@
 }
 
 .badge-info-moderno {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--blue-100);
+  color: var(--blue-800);
 }
 
 .badge-success-moderno {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--emerald-100);
+  color: var(--emerald-800);
 }
 
 .badge-danger-moderno {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--red-100);
+  color: var(--red-800);
 }
 
 .badge-parcial-moderno {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--sky-100);
+  color: var(--sky-700);
 }
 
 .badge-warning-moderno {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--amber-100);
+  color: var(--amber-800);
 }
 
 /* Botões de ação pequenos */
@@ -223,32 +223,32 @@
 }
 
 .btn-action-edit {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--gray-100);
+  color: var(--gray-700);
 }
 
 .btn-action-edit:hover {
-  background: #e5e7eb;
+  background: var(--gray-200);
   transform: scale(1.05);
 }
 
 .btn-action-delete {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--red-100);
+  color: var(--red-800);
 }
 
 .btn-action-delete:hover {
-  background: #fecaca;
+  background: var(--red-200);
   transform: scale(1.05);
 }
 
 .btn-action-success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--emerald-100);
+  color: var(--emerald-800);
 }
 
 .btn-action-success:hover {
-  background: #a7f3d0;
+  background: var(--emerald-200);
   transform: scale(1.05);
 }
 
@@ -272,15 +272,15 @@
 }
 
 .alert-error-moderno {
-  background: #fef2f2;
-  color: #991b1b;
-  border: 1px solid #fee2e2;
+  background: var(--red-50);
+  color: var(--red-800);
+  border: 1px solid var(--red-100);
 }
 
 .alert-success-moderno {
-  background: #f0fdf4;
-  color: #065f46;
-  border: 1px solid #d1fae5;
+  background: var(--green-50);
+  color: var(--emerald-800);
+  border: 1px solid var(--emerald-100);
 }
 
 /* Responsivo */
@@ -334,7 +334,7 @@
 }
 
 .modal-content {
-  background: white;
+  background: var(--cor-superficie);
   border-radius: 16px;
   padding: 2rem;
   width: 100%;
@@ -353,10 +353,10 @@
 .modal-content h2 {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--gray-800);
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid #f3f4f6;
+  border-bottom: 2px solid var(--gray-100);
 }
 
 /* Form dentro do modal */
@@ -368,7 +368,7 @@
   display: block;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--gray-700);
   margin-bottom: 0.5rem;
 }
 
@@ -376,11 +376,11 @@
 .form-select {
   width: 100%;
   padding: 0.625rem 0.875rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gray-200);
   border-radius: 8px;
   font-size: 0.9375rem;
-  color: #1f2937;
-  background: white;
+  color: var(--gray-800);
+  background: var(--cor-superficie);
   transition: all 0.2s ease;
   box-sizing: border-box;
 }
@@ -394,8 +394,8 @@
 
 .form-input:disabled,
 .form-select:disabled {
-  background: #f9fafb;
-  color: #9ca3af;
+  background: var(--gray-50);
+  color: var(--gray-400);
   cursor: not-allowed;
 }
 
@@ -411,7 +411,7 @@ textarea.form-input {
   justify-content: flex-end;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--gray-100);
 }
 
 .btn {
@@ -441,12 +441,12 @@ textarea.form-input {
 }
 
 .btn-secondary {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--gray-100);
+  color: var(--gray-700);
 }
 
 .btn-secondary:hover {
-  background: #e5e7eb;
+  background: var(--gray-200);
 }
 
 .btn-sm {
@@ -456,13 +456,13 @@ textarea.form-input {
 
 /* Info box */
 .info-box {
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background: var(--sky-50);
+  border: 1px solid var(--sky-200);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   font-size: 0.9rem;
-  color: #0369a1;
+  color: var(--sky-700);
 }
 
 /* Alert dentro do modal */
@@ -474,9 +474,9 @@ textarea.form-input {
 }
 
 .alert-success {
-  background: #f0fdf4;
-  color: #065f46;
-  border: 1px solid #d1fae5;
+  background: var(--green-50);
+  color: var(--emerald-800);
+  border: 1px solid var(--emerald-100);
 }
 
 /* Animação fadeIn para o campo orçamento */
@@ -513,23 +513,23 @@ textarea.form-input {
 
 /* Linha vencida */
 .table-moderno tbody tr.linha-vencida {
-  background: #fff1f2 !important;
+  background: var(--rose-50) !important;
   border-left: 4px solid #ef4444;
 }
 
 /* Linha vencendo em 3 dias */
 .table-moderno tbody tr.linha-vencendo {
-  background: #fffbeb !important;
+  background: var(--amber-50) !important;
   border-left: 4px solid #f59e0b;
 }
 
 /* Linha prioridade oficial */
 .table-moderno tbody tr.linha-oficial {
-  background: #fff8f8 !important;
+  background: var(--red-50) !important;
   border-left: 4px solid #dc2626;
 }
 
 /* Hover mantém tom da cor */
-.table-moderno tbody tr.linha-vencida:hover  { background: #ffe4e6 !important; }
-.table-moderno tbody tr.linha-vencendo:hover { background: #fef3c7 !important; }
-.table-moderno tbody tr.linha-oficial:hover  { background: #fee2e2 !important; }
+.table-moderno tbody tr.linha-vencida:hover  { background: var(--rose-100) !important; }
+.table-moderno tbody tr.linha-vencendo:hover { background: var(--amber-100) !important; }
+.table-moderno tbody tr.linha-oficial:hover  { background: var(--red-100) !important; }

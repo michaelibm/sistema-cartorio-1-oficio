@@ -7,13 +7,13 @@ import {
 
 // ── Configs ────────────────────────────────────────────────────────────────
 const STATUS_CFG = {
-  em_andamento: { label: 'Em andamento', color: '#3b82f6', bg: '#eff6ff' },
-  concluido:    { label: 'Concluído',    color: '#10b981', bg: '#ecfdf5' },
-  cancelado:    { label: 'Cancelado',    color: '#ef4444', bg: '#fef2f2' },
+  em_andamento: { label: 'Em andamento', color: 'var(--blue-500-texto)', bg: 'var(--blue-50)' },
+  concluido:    { label: 'Concluído',    color: 'var(--emerald-500-texto)', bg: 'var(--emerald-50)' },
+  cancelado:    { label: 'Cancelado',    color: 'var(--red-500-texto)', bg: 'var(--red-50)' },
 };
 const TITULO_CFG = {
-  usucapiao:   { label: 'Usucapião',   color: '#6366f1', bg: '#eef2ff' },
-  adjudicacao: { label: 'Adjudicação', color: '#0891b2', bg: '#ecfeff' },
+  usucapiao:   { label: 'Usucapião',   color: 'var(--indigo-500-texto)', bg: 'var(--indigo-50)' },
+  adjudicacao: { label: 'Adjudicação', color: 'var(--cyan-600-texto)', bg: 'var(--cyan-50)' },
 };
 const FORM_VAZIO = {
   numero_recepcao:'', titulo:'usucapiao', nome_requerente:'', numero_matricula:'',
@@ -42,10 +42,10 @@ const prazoSt = (dataStr) => {
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   const prazo = new Date(dataStr.split('T')[0]); prazo.setHours(0, 0, 0, 0);
   const diff = Math.ceil((prazo - hoje) / 86400000);
-  if (diff === 0) return { color:'#ef4444', txt:'Vence HOJE!',          blink: true };
-  if (diff < 0)  return { color:'#ef4444', txt:`Vencido há ${Math.abs(diff)}d`, blink: false };
-  if (diff <= 5) return { color:'#f59e0b', txt:`${diff}d restantes`,    blink: false };
-  return               { color:'#10b981', txt:`${diff}d restantes`,    blink: false };
+  if (diff === 0) return { color:'var(--red-500-texto)', txt:'Vence HOJE!',          blink: true };
+  if (diff < 0)  return { color:'var(--red-500-texto)', txt:`Vencido há ${Math.abs(diff)}d`, blink: false };
+  if (diff <= 5) return { color:'var(--amber-500-texto)', txt:`${diff}d restantes`,    blink: false };
+  return               { color:'var(--emerald-500-texto)', txt:`${diff}d restantes`,    blink: false };
 };
 
 const Badge = ({ cfg }) => (
@@ -56,9 +56,9 @@ const Badge = ({ cfg }) => (
 
 // Célula de prazo na tabela — pisca se vence hoje
 const PrazoCell = ({ data }) => {
-  if (!data) return <span style={{ color:'#cbd5e1' }}>—</span>;
+  if (!data) return <span style={{ color:'var(--slate-300-texto)' }}>—</span>;
   const st = prazoSt(data);
-  if (!st) return <span style={{ color:'#cbd5e1' }}>—</span>;
+  if (!st) return <span style={{ color:'var(--slate-300-texto)' }}>—</span>;
   return (
     <div className={st.blink ? 'prazo-vence-hoje-cell' : ''}>
       <div style={{ fontWeight:600, fontSize:'0.875rem', color: st.blink ? undefined : st.color }}>{fmt(data)}</div>
@@ -72,17 +72,17 @@ const PrazoCell = ({ data }) => {
 const PrazoCard = ({ label, data, aviso, noStatus }) => {
   const st = (data && !noStatus) ? prazoSt(data) : null;
   return (
-    <div style={{ background:'#f8fafc', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
-      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'#94a3b8', textTransform:'uppercase', marginBottom:'0.2rem' }}>{label}</div>
+    <div style={{ background:'var(--slate-50)', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
+      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'var(--slate-400)', textTransform:'uppercase', marginBottom:'0.2rem' }}>{label}</div>
       {data ? (
         <>
-          <div className={st?.blink ? 'prazo-vence-hoje' : ''} style={{ fontWeight:700, color: st?.blink ? undefined : (st?.color || '#1e293b'), fontSize:'0.875rem', display:'inline-block' }}>
+          <div className={st?.blink ? 'prazo-vence-hoje' : ''} style={{ fontWeight:700, color: st?.blink ? undefined : (st?.color || 'var(--slate-800)'), fontSize:'0.875rem', display:'inline-block' }}>
             {fmt(data)}
           </div>
           {st && <div style={{ fontSize:'0.72rem', color: st.blink ? undefined : st.color, fontWeight:600, marginTop:2 }}>{st.txt}</div>}
         </>
       ) : (
-        <div style={{ color:'#cbd5e1', fontSize:'0.875rem' }}>
+        <div style={{ color:'var(--slate-300-texto)', fontSize:'0.875rem' }}>
           {aviso || '—'}
         </div>
       )}
@@ -90,22 +90,22 @@ const PrazoCard = ({ label, data, aviso, noStatus }) => {
   );
 };
 
-const inp = { width:'100%', padding:'0.65rem 0.875rem', border:'1.5px solid #e2e8f0', borderRadius:'8px', fontSize:'0.9rem', outline:'none', boxSizing:'border-box', background:'white', fontFamily:'inherit' };
+const inp = { width:'100%', padding:'0.65rem 0.875rem', border:'1.5px solid var(--slate-200)', borderRadius:'8px', fontSize:'0.9rem', outline:'none', boxSizing:'border-box', background:'var(--cor-superficie)', fontFamily:'inherit' };
 const focusC = (e) => (e.target.style.borderColor = '#6366f1');
-const blurC  = (e) => (e.target.style.borderColor = '#e2e8f0');
+const blurC  = (e) => (e.target.style.borderColor = 'var(--slate-200)');
 
 const Sec = ({ title }) => (
-  <div style={{ gridColumn:'span 2', fontSize:'0.72rem', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.07em', paddingBottom:'0.25rem', borderBottom:'1px solid #f1f5f9', marginTop:'0.5rem' }}>
+  <div style={{ gridColumn:'span 2', fontSize:'0.72rem', fontWeight:700, color:'var(--slate-400)', textTransform:'uppercase', letterSpacing:'0.07em', paddingBottom:'0.25rem', borderBottom:'1px solid var(--slate-100)', marginTop:'0.5rem' }}>
     {title}
   </div>
 );
 const F = ({ label, required, span2, children, hint }) => (
   <div style={{ gridColumn: span2 ? 'span 2' : 'span 1' }}>
-    <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'#374151', marginBottom:'0.3rem' }}>
-      {label}{required && <span style={{ color:'#ef4444' }}> *</span>}
+    <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'var(--gray-700)', marginBottom:'0.3rem' }}>
+      {label}{required && <span style={{ color:'var(--red-500-texto)' }}> *</span>}
     </label>
     {children}
-    {hint && <div style={{ fontSize:'0.72rem', color:'#94a3b8', marginTop:'0.25rem' }}>{hint}</div>}
+    {hint && <div style={{ fontSize:'0.72rem', color:'var(--slate-400)', marginTop:'0.25rem' }}>{hint}</div>}
   </div>
 );
 
@@ -298,10 +298,10 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
       {/* Cabeçalho */}
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'1.75rem', flexWrap:'wrap', gap:'1rem' }}>
         <div>
-          <h1 style={{ fontSize:'1.75rem', fontWeight:700, color:'#1e293b', margin:0, display:'flex', alignItems:'center', gap:'0.75rem' }}>
+          <h1 style={{ fontSize:'1.75rem', fontWeight:700, color:'var(--slate-800)', margin:0, display:'flex', alignItems:'center', gap:'0.75rem' }}>
             <span style={{ fontSize:'2rem' }}>🏡</span> Usucapião
           </h1>
-          <p style={{ color:'#64748b', marginTop:'0.25rem', fontSize:'0.9375rem' }}>
+          <p style={{ color:'var(--slate-500)', marginTop:'0.25rem', fontSize:'0.9375rem' }}>
             Gerenciamento de processos de usucapião e adjudicação
           </p>
         </div>
@@ -314,7 +314,7 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
       {/* Toast */}
       {msg.text && (
-        <div style={{ background: msg.type==='ok' ? '#ecfdf5' : '#fef2f2', border:`1px solid ${msg.type==='ok' ? '#6ee7b7' : '#fca5a5'}`, borderRadius:'10px', padding:'0.875rem 1.25rem', marginBottom:'1.25rem', color: msg.type==='ok' ? '#065f46' : '#991b1b', fontWeight:500 }}>
+        <div style={{ background: msg.type==='ok' ? 'var(--emerald-50)' : 'var(--red-50)', border:`1px solid ${msg.type==='ok' ? 'var(--emerald-300)' : 'var(--red-300)'}`, borderRadius:'10px', padding:'0.875rem 1.25rem', marginBottom:'1.25rem', color: msg.type==='ok' ? 'var(--emerald-800)' : 'var(--red-800)', fontWeight:500 }}>
           {msg.text}
         </div>
       )}
@@ -328,7 +328,7 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
           <option value="">Todos os status</option>
           {Object.entries(STATUS_CFG).map(([k,v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <button onClick={carregar} style={{ padding:'0.65rem 1.25rem', border:'1px solid #e2e8f0', borderRadius:'8px', background:'white', cursor:'pointer', fontWeight:500, color:'#475569' }}>
+        <button onClick={carregar} style={{ padding:'0.65rem 1.25rem', border:'1px solid var(--slate-200)', borderRadius:'8px', background:'var(--cor-superficie)', cursor:'pointer', fontWeight:500, color:'var(--slate-600)' }}>
           Buscar
         </button>
       </div>
@@ -337,23 +337,23 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
       <div style={{ display:'flex', gap:'1.5rem', alignItems:'flex-start' }}>
 
         {/* Tabela */}
-        <div style={{ flex:1, background:'white', borderRadius:'16px', border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 1px 8px rgba(0,0,0,.05)', minWidth:0 }}>
-          <div style={{ padding:'0.875rem 1.25rem', borderBottom:'1px solid #f1f5f9', color:'#64748b', fontSize:'0.875rem' }}>
+        <div style={{ flex:1, background:'var(--cor-superficie)', borderRadius:'16px', border:'1px solid var(--slate-200)', overflow:'hidden', boxShadow:'0 1px 8px rgba(0,0,0,.05)', minWidth:0 }}>
+          <div style={{ padding:'0.875rem 1.25rem', borderBottom:'1px solid var(--slate-100)', color:'var(--slate-500)', fontSize:'0.875rem' }}>
             {loading ? 'Carregando...' : `${lista.length} registro${lista.length!==1?'s':''}`}
           </div>
           {!loading && lista.length === 0 ? (
-            <div style={{ padding:'3rem', textAlign:'center', color:'#94a3b8' }}>
+            <div style={{ padding:'3rem', textAlign:'center', color:'var(--slate-400)' }}>
               <div style={{ fontSize:'2.5rem', marginBottom:'0.75rem' }}>🏡</div>
               <p style={{ fontWeight:500 }}>Nenhum registro encontrado.</p>
-              {canEdit && <button onClick={abrirNovo} style={{ marginTop:'1rem', color:'#6366f1', background:'none', border:'none', cursor:'pointer', fontWeight:600 }}>+ Cadastrar primeiro registro</button>}
+              {canEdit && <button onClick={abrirNovo} style={{ marginTop:'1rem', color:'var(--indigo-500-texto)', background:'none', border:'none', cursor:'pointer', fontWeight:600 }}>+ Cadastrar primeiro registro</button>}
             </div>
           ) : (
             <div style={{ overflowX:'auto' }}>
               <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'0.875rem' }}>
                 <thead>
-                  <tr style={{ background:'#f8fafc', borderBottom:'1px solid #e2e8f0' }}>
+                  <tr style={{ background:'var(--slate-50)', borderBottom:'1px solid var(--slate-200)' }}>
                     {['N° Recepção','Título','Requerente','Matrícula','Atendimento','Status','Prazo Desídia','Fim Manifest.',''].map((h,i) => (
-                      <th key={i} style={{ padding:'0.75rem 1rem', textAlign:'left', fontSize:'0.72rem', fontWeight:700, color:'#475569', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>
+                      <th key={i} style={{ padding:'0.75rem 1rem', textAlign:'left', fontSize:'0.72rem', fontWeight:700, color:'var(--slate-600)', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -364,31 +364,31 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                     const ativo = detalhe?.id === reg.id;
                     return (
                       <tr key={reg.id} onClick={() => abrirDetalhe(reg)}
-                        style={{ borderBottom:'1px solid #f1f5f9', cursor:'pointer', background: ativo ? '#f0f4ff' : 'white', transition:'background .15s' }}
-                        onMouseEnter={e => { if(!ativo) e.currentTarget.style.background='#f8fafc'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = ativo ? '#f0f4ff' : 'white'; }}
+                        style={{ borderBottom:'1px solid var(--slate-100)', cursor:'pointer', background: ativo ? 'var(--indigo-50)' : 'var(--cor-superficie)', transition:'background .15s' }}
+                        onMouseEnter={e => { if(!ativo) e.currentTarget.style.background='var(--slate-50)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = ativo ? 'var(--indigo-50)' : 'var(--cor-superficie)'; }}
                       >
-                        <td style={{ padding:'0.75rem 1rem', fontWeight:600, color:'#6366f1' }}>
-                          {reg.numero_recepcao || <span style={{ color:'#cbd5e1' }}>—</span>}
+                        <td style={{ padding:'0.75rem 1rem', fontWeight:600, color:'var(--indigo-500-texto)' }}>
+                          {reg.numero_recepcao || <span style={{ color:'var(--slate-300-texto)' }}>—</span>}
                         </td>
                         <td style={{ padding:'0.75rem 1rem' }}><Badge cfg={tit}/></td>
-                        <td style={{ padding:'0.75rem 1rem', fontWeight:600, color:'#1e293b', whiteSpace:'nowrap' }}>{reg.nome_requerente}</td>
-                        <td style={{ padding:'0.75rem 1rem', color:'#475569', fontFamily:'monospace' }}>{reg.numero_matricula}</td>
+                        <td style={{ padding:'0.75rem 1rem', fontWeight:600, color:'var(--slate-800)', whiteSpace:'nowrap' }}>{reg.nome_requerente}</td>
+                        <td style={{ padding:'0.75rem 1rem', color:'var(--slate-600)', fontFamily:'monospace' }}>{reg.numero_matricula}</td>
                         <td style={{ padding:'0.75rem 1rem' }}>
                           {reg.data_envio_atendimento ? (
                             <div>
                               <div style={{ display:'flex', alignItems:'center', gap:'0.35rem' }}>
-                                <span style={{ color:'#10b981', fontSize:'1rem' }}>✅</span>
-                                <span style={{ fontWeight:600, color:'#1e293b', fontSize:'0.875rem' }}>{fmt(reg.data_envio_atendimento)}</span>
+                                <span style={{ color:'var(--emerald-500-texto)', fontSize:'1rem' }}>✅</span>
+                                <span style={{ fontWeight:600, color:'var(--slate-800)', fontSize:'0.875rem' }}>{fmt(reg.data_envio_atendimento)}</span>
                               </div>
                               {reg.enviado_atendimento_por && (
-                                <div style={{ fontSize:'0.72rem', color:'#64748b', marginTop:'2px' }}>
+                                <div style={{ fontSize:'0.72rem', color:'var(--slate-500)', marginTop:'2px' }}>
                                   por {reg.enviado_atendimento_por}
                                 </div>
                               )}
                             </div>
                           ) : (
-                            <span style={{ color:'#cbd5e1', fontSize:'0.875rem' }}>Pendente</span>
+                            <span style={{ color:'var(--slate-300-texto)', fontSize:'0.875rem' }}>Pendente</span>
                           )}
                         </td>
                         <td style={{ padding:'0.75rem 1rem' }}><Badge cfg={st}/></td>
@@ -398,20 +398,20 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                             ? <PrazoCell data={reg.prazo_desidia}/>
                             : reg.data_envio_email
                               ? <div>
-                                  <div style={{ fontSize:'0.75rem', color:'#10b981', fontWeight:700 }}>✅ Email enviado</div>
-                                  <div style={{ fontSize:'0.72rem', color:'#64748b', marginTop:2 }}>{fmt(reg.data_envio_email)}</div>
+                                  <div style={{ fontSize:'0.75rem', color:'var(--emerald-500-texto)', fontWeight:700 }}>✅ Email enviado</div>
+                                  <div style={{ fontSize:'0.72rem', color:'var(--slate-500)', marginTop:2 }}>{fmt(reg.data_envio_email)}</div>
                                 </div>
-                              : <span style={{ fontSize:'0.75rem', color:'#94a3b8', fontStyle:'italic' }}>Aguard. envio cliente</span>
+                              : <span style={{ fontSize:'0.75rem', color:'var(--slate-400)', fontStyle:'italic' }}>Aguard. envio cliente</span>
                           }
                         </td>
                         <td style={{ padding:'0.75rem 1rem' }}>
                           {reg.data_envio_email
                             ? <PrazoCell data={reg.fim_prazo_manifestacao}/>
-                            : <span style={{ fontSize:'0.75rem', color:'#94a3b8', fontStyle:'italic' }}>Aguard. envio email</span>
+                            : <span style={{ fontSize:'0.75rem', color:'var(--slate-400)', fontStyle:'italic' }}>Aguard. envio email</span>
                           }
                         </td>
                         <td style={{ padding:'0.75rem 1rem' }}>
-                          <span style={{ fontSize:'0.8rem', color:'#6366f1', fontWeight:600 }}>Abrir →</span>
+                          <span style={{ fontSize:'0.8rem', color:'var(--indigo-500-texto)', fontWeight:600 }}>Abrir →</span>
                         </td>
                       </tr>
                     );
@@ -424,10 +424,10 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
         {/* Painel de Detalhe */}
         {detalhe && (
-          <div style={{ width:'400px', flexShrink:0, background:'white', borderRadius:'16px', border:'1px solid #e2e8f0', boxShadow:'0 4px 24px rgba(0,0,0,.08)', display:'flex', flexDirection:'column', maxHeight:'82vh', overflow:'hidden' }}>
+          <div style={{ width:'400px', flexShrink:0, background:'var(--cor-superficie)', borderRadius:'16px', border:'1px solid var(--slate-200)', boxShadow:'0 4px 24px rgba(0,0,0,.08)', display:'flex', flexDirection:'column', maxHeight:'82vh', overflow:'hidden' }}>
 
             {/* Header */}
-            <div style={{ padding:'1.25rem 1.5rem', borderBottom:'1px solid #e2e8f0', background:'linear-gradient(135deg,#6366f1,#4f46e5)', flexShrink:0 }}>
+            <div style={{ padding:'1.25rem 1.5rem', borderBottom:'1px solid var(--slate-200)', background:'linear-gradient(135deg,#6366f1,#4f46e5)', flexShrink:0 }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ color:'rgba(255,255,255,.8)', fontSize:'0.75rem', fontWeight:600, marginBottom:'0.25rem' }}>
@@ -448,13 +448,13 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
             </div>
 
             {/* Abas */}
-            <div style={{ display:'flex', borderBottom:'1px solid #e2e8f0', flexShrink:0 }}>
+            <div style={{ display:'flex', borderBottom:'1px solid var(--slate-200)', flexShrink:0 }}>
               {[['dados','📋 Dados'],['notas','📝 Notas']].map(([k,l]) => (
                 <button key={k} onClick={() => setAba(k)} style={{
                   flex:1, padding:'0.75rem', border:'none',
-                  background: aba===k ? 'white' : '#f8fafc',
+                  background: aba===k ? 'var(--cor-superficie)' : 'var(--slate-50)',
                   borderBottom: aba===k ? '2px solid #6366f1' : '2px solid transparent',
-                  color: aba===k ? '#6366f1' : '#64748b',
+                  color: aba===k ? 'var(--indigo-500-texto)' : 'var(--slate-500)',
                   fontWeight:600, fontSize:'0.875rem', cursor:'pointer',
                 }}>{l}</button>
               ))}
@@ -468,26 +468,26 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                 <div style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
 
                   {/* Envio para Atendimento com confirmação visual */}
-                  <div style={{ background: detalhe.data_envio_atendimento ? '#f0fdf4' : '#fafafa', border:`1px solid ${detalhe.data_envio_atendimento ? '#86efac' : '#e2e8f0'}`, borderRadius:'10px', padding:'0.875rem 1rem' }}>
-                    <div style={{ fontSize:'0.72rem', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'0.4rem' }}>
+                  <div style={{ background: detalhe.data_envio_atendimento ? 'var(--green-50)' : 'var(--gray-50)', border:`1px solid ${detalhe.data_envio_atendimento ? 'var(--green-300)' : 'var(--slate-200)'}`, borderRadius:'10px', padding:'0.875rem 1rem' }}>
+                    <div style={{ fontSize:'0.72rem', fontWeight:700, color:'var(--slate-400)', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'0.4rem' }}>
                       Envio para Atendimento
                     </div>
                     {detalhe.data_envio_atendimento ? (
                       <div style={{ display:'flex', alignItems:'flex-start', gap:'0.5rem' }}>
                         <span style={{ fontSize:'1.5rem', lineHeight:1 }}>✅</span>
                         <div>
-                          <div style={{ fontWeight:700, color:'#15803d', fontSize:'0.9rem' }}>
+                          <div style={{ fontWeight:700, color:'var(--green-700)', fontSize:'0.9rem' }}>
                             Enviado em {fmt(detalhe.data_envio_atendimento)}
                           </div>
                           {detalhe.enviado_atendimento_por && (
-                            <div style={{ fontSize:'0.8rem', color:'#16a34a', marginTop:'2px' }}>
+                            <div style={{ fontSize:'0.8rem', color:'var(--green-600-texto)', marginTop:'2px' }}>
                               por <strong>{detalhe.enviado_atendimento_por}</strong>
                             </div>
                           )}
                         </div>
                       </div>
                     ) : (
-                      <div style={{ color:'#94a3b8', fontSize:'0.875rem', fontStyle:'italic' }}>Ainda não enviado para atendimento</div>
+                      <div style={{ color:'var(--slate-400)', fontSize:'0.875rem', fontStyle:'italic' }}>Ainda não enviado para atendimento</div>
                     )}
                   </div>
 
@@ -497,45 +497,45 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                     {/* Entradas — histórico */}
                     <div style={{ gridColumn:'span 2', display:'flex', flexDirection:'column', gap:'0.5rem' }}>
                       {/* 1ª Entrada */}
-                      <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', background:'#f8fafc', borderRadius:'8px', padding:'0.55rem 0.75rem' }}>
+                      <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', background:'var(--slate-50)', borderRadius:'8px', padding:'0.55rem 0.75rem' }}>
                         <span style={{ fontSize:'0.68rem', fontWeight:700, color:'#fff', background:'#94a3b8', borderRadius:'4px', padding:'0.1rem 0.4rem', flexShrink:0 }}>1ª</span>
                         <div>
-                          <div style={{ fontSize:'0.68rem', color:'#94a3b8', fontWeight:600, textTransform:'uppercase' }}>Entrada</div>
-                          <div style={{ fontWeight:700, color:'#1e293b', fontSize:'0.875rem' }}>{fmt(detalhe.data_entrada) || '—'}</div>
+                          <div style={{ fontSize:'0.68rem', color:'var(--slate-400)', fontWeight:600, textTransform:'uppercase' }}>Entrada</div>
+                          <div style={{ fontWeight:700, color:'var(--slate-800)', fontSize:'0.875rem' }}>{fmt(detalhe.data_entrada) || '—'}</div>
                         </div>
                       </div>
                       {/* 2ª Entrada — se existir */}
                       {detalhe.data_nova_entrada && (
-                        <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', background:'#eef2ff', border:'1.5px solid #a5b4fc', borderRadius:'8px', padding:'0.55rem 0.75rem' }}>
+                        <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', background:'var(--indigo-50)', border:'1.5px solid var(--indigo-300)', borderRadius:'8px', padding:'0.55rem 0.75rem' }}>
                           <span style={{ fontSize:'0.68rem', fontWeight:700, color:'#fff', background:'#6366f1', borderRadius:'4px', padding:'0.1rem 0.4rem', flexShrink:0 }}>2ª</span>
                           <div style={{ flex:1 }}>
-                            <div style={{ fontSize:'0.68rem', color:'#6366f1', fontWeight:600, textTransform:'uppercase' }}>Nova Entrada — prazo renovado</div>
-                            <div style={{ fontWeight:700, color:'#4338ca', fontSize:'0.875rem' }}>{fmt(detalhe.data_nova_entrada)}</div>
+                            <div style={{ fontSize:'0.68rem', color:'var(--indigo-500-texto)', fontWeight:600, textTransform:'uppercase' }}>Nova Entrada — prazo renovado</div>
+                            <div style={{ fontWeight:700, color:'var(--indigo-700)', fontSize:'0.875rem' }}>{fmt(detalhe.data_nova_entrada)}</div>
                           </div>
-                          <div style={{ fontSize:'0.72rem', color:'#6366f1', fontWeight:600, textAlign:'right' }}>🔄 +15 d.u.</div>
+                          <div style={{ fontSize:'0.72rem', color:'var(--indigo-500-texto)', fontWeight:600, textAlign:'right' }}>🔄 +15 d.u.</div>
                         </div>
                       )}
                     </div>
 
                     {/* Responsável */}
-                    <div style={{ background:'#f8fafc', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
-                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'#94a3b8', textTransform:'uppercase', marginBottom:'0.2rem' }}>Responsável</div>
-                      <div style={{ fontWeight:600, color:'#1e293b', fontSize:'0.875rem' }}>{detalhe.responsavel_analise || '—'}</div>
+                    <div style={{ background:'var(--slate-50)', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
+                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'var(--slate-400)', textTransform:'uppercase', marginBottom:'0.2rem' }}>Responsável</div>
+                      <div style={{ fontWeight:600, color:'var(--slate-800)', fontSize:'0.875rem' }}>{detalhe.responsavel_analise || '—'}</div>
                     </div>
 
                     {/* Prazo Desídia */}
-                    <div style={{ background:'#f8fafc', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
-                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'#94a3b8', textTransform:'uppercase', marginBottom:'0.2rem' }}>Envio p/ Cliente</div>
-                      <div style={{ fontWeight:600, color:'#1e293b', fontSize:'0.875rem' }}>{fmt(detalhe.data_envio_cliente) || '—'}</div>
+                    <div style={{ background:'var(--slate-50)', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
+                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'var(--slate-400)', textTransform:'uppercase', marginBottom:'0.2rem' }}>Envio p/ Cliente</div>
+                      <div style={{ fontWeight:600, color:'var(--slate-800)', fontSize:'0.875rem' }}>{fmt(detalhe.data_envio_cliente) || '—'}</div>
                     </div>
                     <div>
                       {detalhe.data_envio_cliente ? (
                         <PrazoCard label="Prazo Desídia (20 d.u.)" data={detalhe.prazo_desidia}/>
                       ) : detalhe.data_envio_email ? (
-                        <div style={{ background:'#f0fdf4', border:'1px solid #86efac', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
-                          <div style={{ fontSize:'0.72rem', fontWeight:600, color:'#94a3b8', textTransform:'uppercase', marginBottom:'0.2rem' }}>Prazo Desídia (20 d.u.)</div>
-                          <div style={{ fontWeight:700, color:'#10b981', fontSize:'0.875rem' }}>✅ Email enviado</div>
-                          <div style={{ fontSize:'0.72rem', color:'#16a34a', marginTop:2 }}>{fmt(detalhe.data_envio_email)}</div>
+                        <div style={{ background:'var(--green-50)', border:'1px solid var(--green-300)', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
+                          <div style={{ fontSize:'0.72rem', fontWeight:600, color:'var(--slate-400)', textTransform:'uppercase', marginBottom:'0.2rem' }}>Prazo Desídia (20 d.u.)</div>
+                          <div style={{ fontWeight:700, color:'var(--emerald-500-texto)', fontSize:'0.875rem' }}>✅ Email enviado</div>
+                          <div style={{ fontSize:'0.72rem', color:'var(--green-600-texto)', marginTop:2 }}>{fmt(detalhe.data_envio_email)}</div>
                         </div>
                       ) : (
                         <PrazoCard label="Prazo Desídia (20 d.u.)" data={null} aviso="Preencha envio p/ cliente para iniciar contagem"/>
@@ -543,9 +543,9 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                     </div>
 
                     {/* Fim Manifestação */}
-                    <div style={{ background:'#f8fafc', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
-                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'#94a3b8', textTransform:'uppercase', marginBottom:'0.2rem' }}>Envio do Email</div>
-                      <div style={{ fontWeight:600, color:'#1e293b', fontSize:'0.875rem' }}>{fmt(detalhe.data_envio_email) || '—'}</div>
+                    <div style={{ background:'var(--slate-50)', borderRadius:'8px', padding:'0.625rem 0.75rem' }}>
+                      <div style={{ fontSize:'0.72rem', fontWeight:600, color:'var(--slate-400)', textTransform:'uppercase', marginBottom:'0.2rem' }}>Envio do Email</div>
+                      <div style={{ fontWeight:600, color:'var(--slate-800)', fontSize:'0.875rem' }}>{fmt(detalhe.data_envio_email) || '—'}</div>
                     </div>
                     <div>
                       <PrazoCard
@@ -557,23 +557,23 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                   </div>
 
                   {/* Email e obs */}
-                  <div style={{ borderTop:'1px solid #f1f5f9', paddingTop:'0.875rem', display:'flex', flexDirection:'column', gap:'0.4rem' }}>
-                    <div style={{ fontSize:'0.8rem', color:'#64748b', wordBreak:'break-all' }}>
+                  <div style={{ borderTop:'1px solid var(--slate-100)', paddingTop:'0.875rem', display:'flex', flexDirection:'column', gap:'0.4rem' }}>
+                    <div style={{ fontSize:'0.8rem', color:'var(--slate-500)', wordBreak:'break-all' }}>
                       <span style={{ fontWeight:600 }}>Email cliente:</span>{' '}
                       {detalhe.email_cliente
-                        ? <a href={`mailto:${detalhe.email_cliente}`} style={{ color:'#6366f1' }}>{detalhe.email_cliente}</a>
-                        : <span style={{ color:'#cbd5e1' }}>não cadastrado</span>}
+                        ? <a href={`mailto:${detalhe.email_cliente}`} style={{ color:'var(--indigo-500-texto)' }}>{detalhe.email_cliente}</a>
+                        : <span style={{ color:'var(--slate-300-texto)' }}>não cadastrado</span>}
                     </div>
                     {detalhe.observacoes && (
-                      <div style={{ fontSize:'0.8rem', color:'#64748b' }}>
+                      <div style={{ fontSize:'0.8rem', color:'var(--slate-500)' }}>
                         <span style={{ fontWeight:600 }}>Obs:</span> {detalhe.observacoes}
                       </div>
                     )}
                   </div>
 
                   {/* Ações */}
-                  <div style={{ borderTop:'1px solid #f1f5f9', paddingTop:'0.875rem', display:'flex', flexDirection:'column', gap:'0.625rem' }}>
-                    <div style={{ fontSize:'0.72rem', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.06em' }}>Ações</div>
+                  <div style={{ borderTop:'1px solid var(--slate-100)', paddingTop:'0.875rem', display:'flex', flexDirection:'column', gap:'0.625rem' }}>
+                    <div style={{ fontSize:'0.72rem', fontWeight:700, color:'var(--slate-400)', textTransform:'uppercase', letterSpacing:'0.06em' }}>Ações</div>
                     <button onClick={() => abrirModalEmail('cliente')} style={{ padding:'0.65rem 1rem', background:'linear-gradient(135deg,#0891b2,#0e7490)', color:'white', border:'none', borderRadius:'9px', cursor:'pointer', fontWeight:600, fontSize:'0.875rem', textAlign:'left' }}>
                       📧 Enviar email p/ cliente — prazo desídia (20 d.u.)
                     </button>
@@ -583,12 +583,12 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
                     {/* Nova Data de Entrada */}
                     {canEdit && (
-                      <div style={{ background:'#eef2ff', border:'1.5px solid #a5b4fc', borderRadius:'10px', padding:'0.75rem 0.875rem' }}>
-                        <div style={{ fontSize:'0.72rem', fontWeight:700, color:'#6366f1', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'0.5rem' }}>
+                      <div style={{ background:'var(--indigo-50)', border:'1.5px solid var(--indigo-300)', borderRadius:'10px', padding:'0.75rem 0.875rem' }}>
+                        <div style={{ fontSize:'0.72rem', fontWeight:700, color:'var(--indigo-500-texto)', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'0.5rem' }}>
                           🔄 Nova Data de Entrada — renova prazo (15 d.u.)
                         </div>
                         {detalhe.data_nova_entrada && (
-                          <div style={{ fontSize:'0.8rem', color:'#4338ca', fontWeight:600, marginBottom:'0.4rem' }}>
+                          <div style={{ fontSize:'0.8rem', color:'var(--indigo-700)', fontWeight:600, marginBottom:'0.4rem' }}>
                             Atual: {fmt(detalhe.data_nova_entrada)}
                           </div>
                         )}
@@ -603,7 +603,7 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                           <button
                             onClick={salvarNovaEntrada}
                             disabled={salvandoNovaEntrada || !novaEntradaVal}
-                            style={{ padding:'0.5rem 0.875rem', background: (!novaEntradaVal || salvandoNovaEntrada) ? '#c7d2fe' : '#6366f1', color:'white', border:'none', borderRadius:'8px', cursor: (!novaEntradaVal || salvandoNovaEntrada) ? 'not-allowed' : 'pointer', fontWeight:700, fontSize:'0.85rem', whiteSpace:'nowrap' }}
+                            style={{ padding:'0.5rem 0.875rem', background: (!novaEntradaVal || salvandoNovaEntrada) ? 'var(--indigo-200)' : '#6366f1', color:'white', border:'none', borderRadius:'8px', cursor: (!novaEntradaVal || salvandoNovaEntrada) ? 'not-allowed' : 'pointer', fontWeight:700, fontSize:'0.85rem', whiteSpace:'nowrap' }}
                           >
                             {salvandoNovaEntrada ? '...' : 'Renovar'}
                           </button>
@@ -613,10 +613,10 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
                     {canEdit && (
                       <div style={{ display:'flex', gap:'0.5rem', marginTop:'0.25rem' }}>
-                        <button onClick={() => abrirEdicao(detalhe)} style={{ flex:1, padding:'0.65rem', border:'1px solid #e2e8f0', borderRadius:'9px', background:'white', cursor:'pointer', fontWeight:600, fontSize:'0.875rem', color:'#475569' }}>
+                        <button onClick={() => abrirEdicao(detalhe)} style={{ flex:1, padding:'0.65rem', border:'1px solid var(--slate-200)', borderRadius:'9px', background:'var(--cor-superficie)', cursor:'pointer', fontWeight:600, fontSize:'0.875rem', color:'var(--slate-600)' }}>
                           ✏️ Editar
                         </button>
-                        <button onClick={() => setDelConfirm(detalhe)} style={{ flex:1, padding:'0.65rem', border:'1px solid #fca5a5', borderRadius:'9px', background:'#fef2f2', cursor:'pointer', fontWeight:600, fontSize:'0.875rem', color:'#ef4444' }}>
+                        <button onClick={() => setDelConfirm(detalhe)} style={{ flex:1, padding:'0.65rem', border:'1px solid var(--red-300)', borderRadius:'9px', background:'var(--red-50)', cursor:'pointer', fontWeight:600, fontSize:'0.875rem', color:'var(--red-500-texto)' }}>
                           🗑️ Excluir
                         </button>
                       </div>
@@ -628,8 +628,8 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
               {/* ── ABA NOTAS ── */}
               {aba === 'notas' && (
                 <div style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
-                  <div style={{ background:'#f8fafc', borderRadius:'10px', padding:'1rem', display:'flex', flexDirection:'column', gap:'0.625rem' }}>
-                    <label style={{ fontSize:'0.8rem', fontWeight:600, color:'#374151' }}>Nova nota</label>
+                  <div style={{ background:'var(--slate-50)', borderRadius:'10px', padding:'1rem', display:'flex', flexDirection:'column', gap:'0.625rem' }}>
+                    <label style={{ fontSize:'0.8rem', fontWeight:600, color:'var(--gray-700)' }}>Nova nota</label>
                     <textarea
                       value={novaNota} onChange={e => setNovaNota(e.target.value)}
                       placeholder="Descreva o que foi feito, decisão tomada, informação relevante..."
@@ -642,14 +642,14 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                     </button>
                   </div>
                   {notas.length === 0 ? (
-                    <div style={{ textAlign:'center', color:'#94a3b8', padding:'1.5rem 0', fontSize:'0.875rem' }}>Nenhuma nota registrada.</div>
+                    <div style={{ textAlign:'center', color:'var(--slate-400)', padding:'1.5rem 0', fontSize:'0.875rem' }}>Nenhuma nota registrada.</div>
                   ) : notas.map(n => (
                     <div key={n.id} style={{ borderLeft:'3px solid #6366f1', paddingLeft:'0.875rem', paddingBottom:'0.25rem' }}>
-                      <div style={{ fontSize:'0.72rem', color:'#94a3b8', fontWeight:600, marginBottom:'0.3rem', display:'flex', justifyContent:'space-between' }}>
+                      <div style={{ fontSize:'0.72rem', color:'var(--slate-400)', fontWeight:600, marginBottom:'0.3rem', display:'flex', justifyContent:'space-between' }}>
                         <span>{n.usuario_nome || 'Sistema'}</span>
                         <span>{fmtHora(n.created_at)}</span>
                       </div>
-                      <div style={{ fontSize:'0.875rem', color:'#1e293b', lineHeight:1.55, whiteSpace:'pre-wrap' }}>{n.nota}</div>
+                      <div style={{ fontSize:'0.875rem', color:'var(--slate-800)', lineHeight:1.55, whiteSpace:'pre-wrap' }}>{n.nota}</div>
                     </div>
                   ))}
                 </div>
@@ -662,8 +662,8 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
       {/* ── Modal Cadastro/Edição ── */}
       {modal && (
         <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000, padding:'1rem' }}>
-          <div style={{ background:'white', borderRadius:'20px', width:'100%', maxWidth:'660px', boxShadow:'0 25px 60px rgba(0,0,0,.2)', overflow:'hidden', maxHeight:'93vh', display:'flex', flexDirection:'column' }}>
-            <div style={{ padding:'1.25rem 1.75rem', borderBottom:'1px solid #e2e8f0', display:'flex', justifyContent:'space-between', alignItems:'center', background:'linear-gradient(135deg,#6366f1,#4f46e5)', flexShrink:0 }}>
+          <div style={{ background:'var(--cor-superficie)', borderRadius:'20px', width:'100%', maxWidth:'660px', boxShadow:'0 25px 60px rgba(0,0,0,.2)', overflow:'hidden', maxHeight:'93vh', display:'flex', flexDirection:'column' }}>
+            <div style={{ padding:'1.25rem 1.75rem', borderBottom:'1px solid var(--slate-200)', display:'flex', justifyContent:'space-between', alignItems:'center', background:'linear-gradient(135deg,#6366f1,#4f46e5)', flexShrink:0 }}>
               <h2 style={{ margin:0, color:'white', fontSize:'1.1rem', fontWeight:700 }}>
                 🏡 {editando ? 'Editar Processo' : 'Novo Cadastro'}
               </h2>
@@ -701,10 +701,10 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
                 <F label="Observações" span2><textarea value={form.observacoes} onChange={set('observacoes')} placeholder="Informações adicionais..." rows={2} style={{...inp,resize:'vertical'}} onFocus={focusC} onBlur={blurC}/></F>
               </div>
 
-              {formErr && <div style={{ background:'#fef2f2', border:'1px solid #fca5a5', borderRadius:'8px', padding:'0.75rem 1rem', color:'#991b1b', fontSize:'0.875rem', marginTop:'1rem' }}>{formErr}</div>}
+              {formErr && <div style={{ background:'var(--red-50)', border:'1px solid var(--red-300)', borderRadius:'8px', padding:'0.75rem 1rem', color:'var(--red-800)', fontSize:'0.875rem', marginTop:'1rem' }}>{formErr}</div>}
 
               <div style={{ display:'flex', gap:'0.75rem', justifyContent:'flex-end', paddingTop:'1.25rem' }}>
-                <button type="button" onClick={() => setModal(false)} style={{ padding:'0.7rem 1.5rem', border:'1px solid #e2e8f0', borderRadius:'10px', background:'white', cursor:'pointer', fontWeight:600, color:'#475569' }}>Cancelar</button>
+                <button type="button" onClick={() => setModal(false)} style={{ padding:'0.7rem 1.5rem', border:'1px solid var(--slate-200)', borderRadius:'10px', background:'var(--cor-superficie)', cursor:'pointer', fontWeight:600, color:'var(--slate-600)' }}>Cancelar</button>
                 <button type="submit" disabled={salvando} style={{ padding:'0.7rem 1.75rem', background:'linear-gradient(135deg,#6366f1,#4f46e5)', color:'white', border:'none', borderRadius:'10px', cursor:'pointer', fontWeight:700, opacity:salvando?0.7:1 }}>
                   {salvando ? 'Salvando...' : editando ? 'Salvar Alterações' : 'Cadastrar'}
                 </button>
@@ -717,7 +717,7 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
       {/* ── Modal Envio de Email ── */}
       {emailModal && (
         <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.6)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:3000, padding:'1rem' }}>
-          <div style={{ background:'white', borderRadius:'20px', width:'100%', maxWidth:'680px', boxShadow:'0 25px 60px rgba(0,0,0,.25)', overflow:'hidden', maxHeight:'95vh', display:'flex', flexDirection:'column' }}>
+          <div style={{ background:'var(--cor-superficie)', borderRadius:'20px', width:'100%', maxWidth:'680px', boxShadow:'0 25px 60px rgba(0,0,0,.25)', overflow:'hidden', maxHeight:'95vh', display:'flex', flexDirection:'column' }}>
 
             {/* Header */}
             <div style={{ padding:'1.25rem 1.75rem', background:'linear-gradient(135deg,#0891b2,#0369a1)', display:'flex', justifyContent:'space-between', alignItems:'center', flexShrink:0 }}>
@@ -735,9 +735,9 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
             <div style={{ overflowY:'auto', flex:1, padding:'1.5rem 1.75rem', display:'flex', flexDirection:'column', gap:'1rem' }}>
 
               {/* Resumo do processo */}
-              <div style={{ background:'#f0f9ff', border:'1px solid #bae6fd', borderRadius:'10px', padding:'0.875rem 1rem', fontSize:'0.85rem' }}>
-                <div style={{ fontWeight:700, color:'#0369a1', marginBottom:'0.4rem', fontSize:'0.8rem', textTransform:'uppercase', letterSpacing:'0.06em' }}>Processo</div>
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.25rem 1.5rem', color:'#0c4a6e' }}>
+              <div style={{ background:'var(--sky-50)', border:'1px solid var(--sky-200)', borderRadius:'10px', padding:'0.875rem 1rem', fontSize:'0.85rem' }}>
+                <div style={{ fontWeight:700, color:'var(--sky-700)', marginBottom:'0.4rem', fontSize:'0.8rem', textTransform:'uppercase', letterSpacing:'0.06em' }}>Processo</div>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.25rem 1.5rem', color:'var(--sky-900)' }}>
                   <span><strong>Requerente:</strong> {detalhe?.nome_requerente}</span>
                   <span><strong>Matrícula:</strong> {detalhe?.numero_matricula}</span>
                   <span><strong>N° Recepção:</strong> {detalhe?.numero_recepcao || '—'}</span>
@@ -747,8 +747,8 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
               {/* Destinatário */}
               <div>
-                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'#374151', marginBottom:'0.3rem' }}>
-                  Destinatário <span style={{ color:'#ef4444' }}>*</span>
+                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'var(--gray-700)', marginBottom:'0.3rem' }}>
+                  Destinatário <span style={{ color:'var(--red-500-texto)' }}>*</span>
                 </label>
                 <input
                   type="email"
@@ -761,8 +761,8 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
               {/* Assunto */}
               <div>
-                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'#374151', marginBottom:'0.3rem' }}>
-                  Assunto <span style={{ color:'#ef4444' }}>*</span>
+                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'var(--gray-700)', marginBottom:'0.3rem' }}>
+                  Assunto <span style={{ color:'var(--red-500-texto)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -775,8 +775,8 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
 
               {/* Corpo */}
               <div>
-                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'#374151', marginBottom:'0.3rem' }}>
-                  Mensagem <span style={{ color:'#ef4444' }}>*</span>
+                <label style={{ display:'block', fontSize:'0.8rem', fontWeight:600, color:'var(--gray-700)', marginBottom:'0.3rem' }}>
+                  Mensagem <span style={{ color:'var(--red-500-texto)' }}>*</span>
                 </label>
                 <textarea
                   value={emailModal.corpo}
@@ -788,18 +788,18 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
               </div>
 
               {emailErro && (
-                <div style={{ background:'#fef2f2', border:'1px solid #fca5a5', borderRadius:'8px', padding:'0.75rem 1rem', color:'#991b1b', fontSize:'0.875rem' }}>
+                <div style={{ background:'var(--red-50)', border:'1px solid var(--red-300)', borderRadius:'8px', padding:'0.75rem 1rem', color:'var(--red-800)', fontSize:'0.875rem' }}>
                   ⚠️ {emailErro}
                 </div>
               )}
             </div>
 
             {/* Rodapé */}
-            <div style={{ padding:'1rem 1.75rem', borderTop:'1px solid #e2e8f0', display:'flex', gap:'0.75rem', justifyContent:'flex-end', background:'#f8fafc', flexShrink:0 }}>
-              <div style={{ flex:1, fontSize:'0.78rem', color:'#64748b', alignSelf:'center' }}>
+            <div style={{ padding:'1rem 1.75rem', borderTop:'1px solid var(--slate-200)', display:'flex', gap:'0.75rem', justifyContent:'flex-end', background:'var(--slate-50)', flexShrink:0 }}>
+              <div style={{ flex:1, fontSize:'0.78rem', color:'var(--slate-500)', alignSelf:'center' }}>
                 Enviando via SMTP configurado
               </div>
-              <button onClick={() => setEmailModal(null)} style={{ padding:'0.7rem 1.5rem', border:'1px solid #e2e8f0', borderRadius:'10px', background:'white', cursor:'pointer', fontWeight:600, color:'#475569', fontSize:'0.9rem' }}>
+              <button onClick={() => setEmailModal(null)} style={{ padding:'0.7rem 1.5rem', border:'1px solid var(--slate-200)', borderRadius:'10px', background:'var(--cor-superficie)', cursor:'pointer', fontWeight:600, color:'var(--slate-600)', fontSize:'0.9rem' }}>
                 Cancelar
               </button>
               <button
@@ -817,15 +817,15 @@ Portanto, com fulcro no art. 406, §2.º, do Provimento nº 149/2023-CNJ c/c art
       {/* ── Confirmação Exclusão ── */}
       {delConfirm && (
         <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2000, padding:'1rem' }}>
-          <div style={{ background:'white', borderRadius:'16px', width:'100%', maxWidth:'400px', padding:'2rem', boxShadow:'0 25px 60px rgba(0,0,0,.2)', textAlign:'center' }}>
+          <div style={{ background:'var(--cor-superficie)', borderRadius:'16px', width:'100%', maxWidth:'400px', padding:'2rem', boxShadow:'0 25px 60px rgba(0,0,0,.2)', textAlign:'center' }}>
             <div style={{ fontSize:'2.5rem', marginBottom:'1rem' }}>⚠️</div>
-            <h3 style={{ margin:'0 0 0.5rem', color:'#1e293b', fontSize:'1.1rem', fontWeight:700 }}>Confirmar Exclusão</h3>
-            <p style={{ color:'#64748b', marginBottom:'1.5rem', lineHeight:1.5 }}>
+            <h3 style={{ margin:'0 0 0.5rem', color:'var(--slate-800)', fontSize:'1.1rem', fontWeight:700 }}>Confirmar Exclusão</h3>
+            <p style={{ color:'var(--slate-500)', marginBottom:'1.5rem', lineHeight:1.5 }}>
               Excluir o processo de <strong>{delConfirm.nome_requerente}</strong>?<br/>
               <small>Todas as notas associadas também serão removidas.</small>
             </p>
             <div style={{ display:'flex', gap:'0.75rem', justifyContent:'center' }}>
-              <button onClick={() => setDelConfirm(null)} style={{ padding:'0.7rem 1.5rem', border:'1px solid #e2e8f0', borderRadius:'10px', background:'white', cursor:'pointer', fontWeight:600, color:'#475569' }}>Cancelar</button>
+              <button onClick={() => setDelConfirm(null)} style={{ padding:'0.7rem 1.5rem', border:'1px solid var(--slate-200)', borderRadius:'10px', background:'var(--cor-superficie)', cursor:'pointer', fontWeight:600, color:'var(--slate-600)' }}>Cancelar</button>
               <button onClick={() => excluir(delConfirm.id)} style={{ padding:'0.7rem 1.5rem', background:'#ef4444', color:'white', border:'none', borderRadius:'10px', cursor:'pointer', fontWeight:700 }}>Excluir</button>
             </div>
           </div>

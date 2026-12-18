@@ -302,10 +302,10 @@ function Dashboard({ usuario }) {
   }, []);
 
   const corDiasRestantes = (dias) => {
-    if (dias === 0) return { bg: '#fee2e2', text: '#991b1b', label: 'HOJE' };
-    if (dias === 1) return { bg: '#fef3c7', text: '#92400e', label: '1 dia' };
-    if (dias <= 3) return { bg: '#fef3c7', text: '#92400e', label: `${dias} dias` };
-    return { bg: '#dbeafe', text: '#1e40af', label: `${dias} dias` };
+    if (dias === 0) return { bg: 'var(--red-100)', text: 'var(--red-800)', label: 'HOJE' };
+    if (dias === 1) return { bg: 'var(--amber-100)', text: 'var(--amber-800)', label: '1 dia' };
+    if (dias <= 3) return { bg: 'var(--amber-100)', text: 'var(--amber-800)', label: `${dias} dias` };
+    return { bg: 'var(--blue-100)', text: 'var(--blue-800)', label: `${dias} dias` };
   };
 
   // Anos disponíveis para seleção (3 anos atrás até ano atual)
@@ -352,14 +352,14 @@ function Dashboard({ usuario }) {
   // ===== PAINEL COMPLETO =====
   if (verTodos) {
     return (
-      <div style={{ padding: '2rem', background: '#f9fafb', minHeight: '100vh' }}>
+      <div style={{ padding: '2rem', background: 'var(--cor-fundo)', minHeight: '100vh' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          <button onClick={() => setVerTodos(false)} style={{ background: '#f3f4f6', border: 'none', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: '600', color: '#374151' }}>
+          <button onClick={() => setVerTodos(false)} style={{ background: 'var(--gray-100)', border: 'none', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: '600', color: 'var(--gray-700)' }}>
             ← Voltar
           </button>
           <div>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: '700', color: '#1f2937', margin: 0 }}>Todos os Protocolos</h1>
-            <p style={{ color: '#6b7280', margin: 0, fontSize: '0.875rem' }}>
+            <h1 style={{ fontSize: '1.75rem', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>Todos os Protocolos</h1>
+            <p style={{ color: 'var(--gray-500)', margin: 0, fontSize: '0.875rem' }}>
               {todosProtocolos.length} protocolo(s) no total
               {responsavelSelecionadoNome && <> · Responsável: <strong>{responsavelSelecionadoNome}</strong></>}
             </p>
@@ -367,61 +367,61 @@ function Dashboard({ usuario }) {
         </div>
 
         {/* Filtros painel */}
-        <div style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ background: 'var(--cor-superficie)', borderRadius: '12px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
           <input placeholder="🔍 Buscar número, serviço, responsável..." value={filtroBuscaTabela} onChange={e => setFiltroBuscaTabela(e.target.value)}
-            style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', minWidth: 280 }} />
+            style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem', minWidth: 280 }} />
           <select value={filtroStatusTabela} onChange={e => setFiltroStatusTabela(e.target.value)}
-            style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' }}>
+            style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem' }}>
             <option value="">Todos status</option>
             <option value="andamento">Em andamento</option>
             <option value="concluido">Concluído</option>
             <option value="cancelado">Cancelado</option>
             <option value="aguardando">Aguardando</option>
           </select>
-          <span style={{ fontSize: '0.875rem', color: '#6b7280', fontWeight: '600' }}>Vencimento:</span>
+          <span style={{ fontSize: '0.875rem', color: 'var(--gray-500)', fontWeight: '600' }}>Vencimento:</span>
           <input type="date" value={filtroVencInicio} onChange={e => setFiltroVencInicio(e.target.value)}
-            style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' }} />
-          <span style={{ color: '#6b7280' }}>até</span>
+            style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem' }} />
+          <span style={{ color: 'var(--gray-500)' }}>até</span>
           <input type="date" value={filtroVencFim} onChange={e => setFiltroVencFim(e.target.value)}
-            style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' }} />
+            style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem' }} />
           <button onClick={() => { setFiltroBuscaTabela(''); setFiltroStatusTabela(''); setFiltroVencInicio(''); setFiltroVencFim(''); }}
-            style={{ padding: '0.5rem 0.75rem', background: '#f3f4f6', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.875rem', color: '#374151' }}>
+            style={{ padding: '0.5rem 0.75rem', background: 'var(--gray-100)', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--gray-700)' }}>
             ✕ Limpar
           </button>
-          <span style={{ marginLeft: 'auto', fontSize: '0.875rem', color: '#6b7280' }}>
+          <span style={{ marginLeft: 'auto', fontSize: '0.875rem', color: 'var(--gray-500)' }}>
             {protocolosFiltrados.length} resultado(s)
           </span>
         </div>
 
-        <div style={{ background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto' }}>
+        <div style={{ background: 'var(--cor-superficie)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f9fafb' }}>
+              <tr style={{ background: 'var(--gray-50)' }}>
                 {['NÚMERO', 'SERVIÇO', 'RESPONSÁVEL', 'ENTRADA', 'VENCIMENTO', 'STATUS'].map(h => (
-                  <th key={h} style={{ padding: '1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>{h}</th>
+                  <th key={h} style={{ padding: '1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {protocolosFiltrados.length === 0 ? (
-                <tr><td colSpan="6" style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>Nenhum protocolo encontrado</td></tr>
+                <tr><td colSpan="6" style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-500)' }}>Nenhum protocolo encontrado</td></tr>
               ) : protocolosFiltrados.map(p => {
                 const statusColors = {
-                  andamento: { bg: '#dbeafe', text: '#1e40af', label: 'Em andamento' },
-                  concluido: { bg: '#d1fae5', text: '#065f46', label: 'Concluído' },
-                  cancelado: { bg: '#fee2e2', text: '#991b1b', label: 'Cancelado' },
-                  aguardando: { bg: '#fef3c7', text: '#92400e', label: 'Aguardando' },
+                  andamento: { bg: 'var(--blue-100)', text: 'var(--blue-800)', label: 'Em andamento' },
+                  concluido: { bg: 'var(--emerald-100)', text: 'var(--emerald-800)', label: 'Concluído' },
+                  cancelado: { bg: 'var(--red-100)', text: 'var(--red-800)', label: 'Cancelado' },
+                  aguardando: { bg: 'var(--amber-100)', text: 'var(--amber-800)', label: 'Aguardando' },
                 };
-                const sc = statusColors[p.status] || { bg: '#f3f4f6', text: '#374151', label: p.status };
+                const sc = statusColors[p.status] || { bg: 'var(--gray-100)', text: 'var(--gray-700)', label: p.status };
                 return (
-                  <tr key={p.id} style={{ borderTop: '1px solid #e5e7eb' }}>
-                    <td style={{ padding: '0.875rem 1rem' }}><strong style={{ color: '#1f2937' }}>{p.numero}</strong></td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#4b5563' }}>{p.servico_nome}</td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#4b5563' }}>{p.responsavel_nome}</td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#6b7280', fontSize: '0.875rem' }}>
+                  <tr key={p.id} style={{ borderTop: '1px solid var(--gray-200)' }}>
+                    <td style={{ padding: '0.875rem 1rem' }}><strong style={{ color: 'var(--gray-800)' }}>{p.numero}</strong></td>
+                    <td style={{ padding: '0.875rem 1rem', color: 'var(--gray-600)' }}>{p.servico_nome}</td>
+                    <td style={{ padding: '0.875rem 1rem', color: 'var(--gray-600)' }}>{p.responsavel_nome}</td>
+                    <td style={{ padding: '0.875rem 1rem', color: 'var(--gray-500)', fontSize: '0.875rem' }}>
                       {p.data_entrada ? new Date(p.data_entrada).toLocaleDateString('pt-BR') : '-'}
                     </td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#6b7280', fontSize: '0.875rem' }}>
+                    <td style={{ padding: '0.875rem 1rem', color: 'var(--gray-500)', fontSize: '0.875rem' }}>
                       {p.data_vencimento ? formatarDataBR(p.data_vencimento) : '-'}
                     </td>
                     <td style={{ padding: '0.875rem 1rem' }}>
@@ -440,33 +440,33 @@ function Dashboard({ usuario }) {
   }
 
   return (
-    <div style={{ padding: '2rem', background: '#f9fafb', minHeight: '100vh' }}>
+    <div style={{ padding: '2rem', background: 'var(--cor-fundo)', minHeight: '100vh' }}>
       {/* Header */}
       <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h1 style={{ fontSize: '2rem', fontWeight: '700', color: '#1f2937', marginBottom: '0.25rem' }}>
+          <h1 style={{ fontSize: '2rem', fontWeight: '700', color: 'var(--gray-800)', marginBottom: '0.25rem' }}>
             Dashboard
           </h1>
-          <p style={{ color: '#6b7280', margin: 0 }}>Visão geral dos protocolos</p>
+          <p style={{ color: 'var(--gray-500)', margin: 0 }}>Visão geral dos protocolos</p>
         </div>
         {/* Relógio de Manaus */}
-        <div style={{ background: 'white', borderRadius: '12px', padding: '0.75rem 1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', textAlign: 'right', borderLeft: '4px solid #3b82f6' }}>
-          <div style={{ fontSize: '0.75rem', color: '#6b7280', fontWeight: '600', textTransform: 'uppercase', marginBottom: '0.125rem' }}>
+        <div style={{ background: 'var(--cor-superficie)', borderRadius: '12px', padding: '0.75rem 1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', textAlign: 'right', borderLeft: '4px solid #3b82f6' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--gray-500)', fontWeight: '600', textTransform: 'uppercase', marginBottom: '0.125rem' }}>
             🕐 Horário Local
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1f2937', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--gray-800)', fontVariantNumeric: 'tabular-nums' }}>
             {formatarDataHoraManaus(horaAtual)}
           </div>
         </div>
       </div>
 
       {/* Seletor de período */}
-      <div style={{ background: 'white', borderRadius: '12px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+      <div style={{ background: 'var(--cor-superficie)', borderRadius: '12px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <span style={{ fontWeight: '600', color: '#374151', fontSize: '0.875rem' }}>📅 Período de análise:</span>
+          <span style={{ fontWeight: '600', color: 'var(--gray-700)', fontSize: '0.875rem' }}>📅 Período de análise:</span>
 
           {/* Toggle modo */}
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem', color: '#6b7280', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem', color: 'var(--gray-500)', cursor: 'pointer' }}>
             <input type="checkbox" checked={usarFiltroData} onChange={e => setUsarFiltroData(e.target.checked)} />
             Intervalo de datas
           </label>
@@ -474,29 +474,29 @@ function Dashboard({ usuario }) {
           {!usarFiltroData ? (
             <>
               <select value={mesSelecionado} onChange={e => setMesSelecionado(Number(e.target.value))}
-                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: 'var(--gray-700)' }}>
                 {MESES.map((m, i) => <option key={i} value={i}>{m}</option>)}
               </select>
               <select value={anoSelecionado} onChange={e => setAnoSelecionado(Number(e.target.value))}
-                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: 'var(--gray-700)' }}>
                 {anosDisponiveis.map(a => <option key={a} value={a}>{a}</option>)}
               </select>
             </>
           ) : (
             <>
               <input type="date" value={filtroDataInicio} onChange={e => setFiltroDataInicio(e.target.value)}
-                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' }} />
-              <span style={{ color: '#6b7280' }}>até</span>
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem' }} />
+              <span style={{ color: 'var(--gray-500)' }}>até</span>
               <input type="date" value={filtroDataFim} onChange={e => setFiltroDataFim(e.target.value)}
-                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem' }} />
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem' }} />
             </>
           )}
 
           {podeFiltrarResponsavel && (
             <>
-              <span style={{ fontWeight: '600', color: '#374151', fontSize: '0.875rem', marginLeft: '0.5rem' }}>👤 Responsável:</span>
+              <span style={{ fontWeight: '600', color: 'var(--gray-700)', fontSize: '0.875rem', marginLeft: '0.5rem' }}>👤 Responsável:</span>
               <select value={filtroResponsavel} onChange={e => setFiltroResponsavel(e.target.value)}
-                style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: '#374151', minWidth: 180 }}>
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--gray-300)', borderRadius: '6px', fontSize: '0.875rem', fontWeight: '500', color: 'var(--gray-700)', minWidth: 180 }}>
                 <option value="">Todos</option>
                 {funcionarios.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
               </select>
@@ -508,13 +508,13 @@ function Dashboard({ usuario }) {
             🔄 Atualizar
           </button>
 
-          <span style={{ marginLeft: 'auto', fontSize: '0.875rem', color: '#6b7280', fontStyle: 'italic' }}>
+          <span style={{ marginLeft: 'auto', fontSize: '0.875rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
             {isPeriodoAtual
-              ? <span>📌 Mês atual — exibindo <strong style={{ color: '#374151' }}>todos os ativos</strong></span>
-              : <span>Filtrando por: <strong style={{ color: '#374151' }}>{periodoLabel}</strong></span>
+              ? <span>📌 Mês atual — exibindo <strong style={{ color: 'var(--gray-700)' }}>todos os ativos</strong></span>
+              : <span>Filtrando por: <strong style={{ color: 'var(--gray-700)' }}>{periodoLabel}</strong></span>
             }
             {responsavelSelecionadoNome && (
-              <span> · Responsável: <strong style={{ color: '#374151' }}>{responsavelSelecionadoNome}</strong></span>
+              <span> · Responsável: <strong style={{ color: 'var(--gray-700)' }}>{responsavelSelecionadoNome}</strong></span>
             )}
           </span>
 
@@ -534,76 +534,77 @@ function Dashboard({ usuario }) {
       }}>
         {/* Card 1: Ativos */}
         <div style={{
-          background: 'white',
+          background: 'var(--cor-superficie)',
           borderRadius: '12px',
           padding: '1.5rem',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           borderLeft: '4px solid #3b82f6'
         }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
             ATIVOS
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#1f2937', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--blue-500-texto)', marginBottom: '0.25rem' }}>
             {stats.ativos}
           </div>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)' }}>
             {isPeriodoAtual ? 'Todos em andamento' : `Com venc./entrada em ${periodoLabel}`}
           </div>
         </div>
 
         {/* Card 2: Concluídos no Mês */}
         <div style={{
-          background: 'white',
+          background: 'var(--cor-superficie)',
           borderRadius: '12px',
           padding: '1.5rem',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           borderLeft: '4px solid #10b981'
         }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
             CONCLUÍDOS NO PERÍODO
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#1f2937', marginBottom: '0.25rem' }}>
+          {/* Verde um tom mais escuro que o da faixa: o #10b981 some no fundo branco do tema claro */}
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--emerald-600-texto)', marginBottom: '0.25rem' }}>
             {stats.concluidosMes}
           </div>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)' }}>
             {periodoLabel}
           </div>
         </div>
 
         {/* Card 3: Atrasados */}
         <div style={{
-          background: 'white',
+          background: 'var(--cor-superficie)',
           borderRadius: '12px',
           padding: '1.5rem',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           borderLeft: '4px solid #ef4444'
         }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
             ATRASADOS
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#ef4444', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--red-500-texto)', marginBottom: '0.25rem' }}>
             {stats.atrasados}
           </div>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)' }}>
             Precisa de atenção
           </div>
         </div>
 
         {/* Card 4: Vencendo em 3 dias */}
         <div style={{
-          background: 'white',
+          background: 'var(--cor-superficie)',
           borderRadius: '12px',
           padding: '1.5rem',
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           borderLeft: '4px solid #f59e0b'
         }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
             VENCENDO (3 DIAS)
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#f59e0b', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--amber-500-texto)', marginBottom: '0.25rem' }}>
             {stats.vencendo3Dias}
           </div>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)' }}>
             Priorize esses
           </div>
         </div>
@@ -615,7 +616,7 @@ function Dashboard({ usuario }) {
           onClick={() => navigate('/fila-conferencia')}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/fila-conferencia'); }}
           style={{
-            background: 'white',
+            background: 'var(--cor-superficie)',
             borderRadius: '12px',
             padding: '1.5rem',
             boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
@@ -623,13 +624,13 @@ function Dashboard({ usuario }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: '600' }}>
             NA CONFERÊNCIA
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: '#0369a1', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--sky-700)', marginBottom: '0.25rem' }}>
             {conferencia.total}
           </div>
-          <div style={{ fontSize: '0.875rem', color: conferencia.atrasados > 0 ? '#dc2626' : '#6b7280', fontWeight: conferencia.atrasados > 0 ? 600 : 400 }}>
+          <div style={{ fontSize: '0.875rem', color: conferencia.atrasados > 0 ? 'var(--red-600-texto)' : 'var(--gray-500)', fontWeight: conferencia.atrasados > 0 ? 600 : 400 }}>
             {conferencia.atrasados} atrasado(s)
           </div>
         </div>
@@ -637,31 +638,31 @@ function Dashboard({ usuario }) {
 
       {/* Vencendo (próximos 7 dias) */}
       <div style={{ 
-        background: 'white', 
+        background: 'var(--cor-superficie)', 
         borderRadius: '12px', 
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
         marginBottom: '2rem'
       }}>
         <div style={{ 
           padding: '1.5rem',
-          borderBottom: '1px solid #e5e7eb',
+          borderBottom: '1px solid var(--gray-200)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', margin: 0 }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: 'var(--gray-800)', margin: 0 }}>
             Vencendo (próximos 7 dias)
           </h2>
           <button 
             onClick={carregar}
             style={{
-              background: '#f3f4f6',
+              background: 'var(--gray-100)',
               border: 'none',
               borderRadius: '6px',
               padding: '0.5rem 1rem',
               cursor: 'pointer',
               fontWeight: '500',
-              color: '#374151'
+              color: 'var(--gray-700)'
             }}
           >
             ↻ Atualizar
@@ -671,20 +672,20 @@ function Dashboard({ usuario }) {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f9fafb' }}>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+              <tr style={{ background: 'var(--gray-50)' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   NÚMERO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   SERVIÇO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   RESPONSÁVEL
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   VENCIMENTO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'center', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'center', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   STATUS
                 </th>
               </tr>
@@ -692,7 +693,7 @@ function Dashboard({ usuario }) {
             <tbody>
               {vencendo7Dias.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>
+                  <td colSpan="5" style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-500)' }}>
                     🎉 Nenhum protocolo vencendo nos próximos 7 dias
                   </td>
                 </tr>
@@ -700,13 +701,13 @@ function Dashboard({ usuario }) {
                 vencendo7Dias.map((p, idx) => {
                   const cor = corDiasRestantes(p.diasRestantes);
                   return (
-                    <tr key={p.id} style={{ borderTop: '1px solid #e5e7eb' }}>
+                    <tr key={p.id} style={{ borderTop: '1px solid var(--gray-200)' }}>
                       <td style={{ padding: '1rem' }}>
-                        <strong style={{ color: '#1f2937' }}>{p.numero}</strong>
+                        <strong style={{ color: 'var(--gray-800)' }}>{p.numero}</strong>
                       </td>
-                      <td style={{ padding: '1rem', color: '#4b5563' }}>{p.servico_nome}</td>
-                      <td style={{ padding: '1rem', color: '#4b5563' }}>{p.responsavel_nome}</td>
-                      <td style={{ padding: '1rem', color: '#4b5563' }}>
+                      <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>{p.servico_nome}</td>
+                      <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>{p.responsavel_nome}</td>
+                      <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>
                         {formatarDataBR(p.data_vencimento)}
                       </td>
                       <td style={{ padding: '1rem', textAlign: 'center' }}>
@@ -733,15 +734,15 @@ function Dashboard({ usuario }) {
 
       {/* Atrasados */}
       <div style={{ 
-        background: 'white', 
+        background: 'var(--cor-superficie)', 
         borderRadius: '12px', 
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
       }}>
         <div style={{ 
           padding: '1.5rem',
-          borderBottom: '1px solid #e5e7eb'
+          borderBottom: '1px solid var(--gray-200)'
         }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', margin: 0 }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: 'var(--gray-800)', margin: 0 }}>
             Atrasados
           </h2>
         </div>
@@ -749,20 +750,20 @@ function Dashboard({ usuario }) {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#fef2f2' }}>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+              <tr style={{ background: 'var(--red-50)' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   NÚMERO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   SERVIÇO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   RESPONSÁVEL
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'left', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   VENCIMENTO
                 </th>
-                <th style={{ padding: '1rem', textAlign: 'center', fontSize: '0.875rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>
+                <th style={{ padding: '1rem', textAlign: 'center', fontSize: '0.875rem', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase' }}>
                   ATRASO (D.U.)
                 </th>
               </tr>
@@ -770,25 +771,25 @@ function Dashboard({ usuario }) {
             <tbody>
               {atrasados.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>
+                  <td colSpan="5" style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-500)' }}>
                     🎉 Nenhum protocolo atrasado
                   </td>
                 </tr>
               ) : (
                 atrasados.map((p) => (
-                  <tr key={p.id} style={{ borderTop: '1px solid #fee2e2', background: '#fef2f2' }}>
+                  <tr key={p.id} style={{ borderTop: '1px solid var(--red-100)', background: 'var(--red-50)' }}>
                     <td style={{ padding: '1rem' }}>
-                      <strong style={{ color: '#991b1b' }}>{p.numero}</strong>
+                      <strong style={{ color: 'var(--red-800)' }}>{p.numero}</strong>
                     </td>
-                    <td style={{ padding: '1rem', color: '#4b5563' }}>{p.servico_nome}</td>
-                    <td style={{ padding: '1rem', color: '#4b5563' }}>{p.responsavel_nome}</td>
-                    <td style={{ padding: '1rem', color: '#4b5563' }}>
+                    <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>{p.servico_nome}</td>
+                    <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>{p.responsavel_nome}</td>
+                    <td style={{ padding: '1rem', color: 'var(--gray-600)' }}>
                       {formatarDataBR(p.data_vencimento)}
                     </td>
                     <td style={{ padding: '1rem', textAlign: 'center' }}>
                       <span style={{
-                        background: '#fee2e2',
-                        color: '#991b1b',
+                        background: 'var(--red-100)',
+                        color: 'var(--red-800)',
                         padding: '0.375rem 0.75rem',
                         borderRadius: '9999px',
                         fontSize: '0.875rem',

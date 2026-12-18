@@ -87,6 +87,26 @@ relógio de Manaus sem fuso (o driver o leria como UTC). "Hoje" no backend é
 `backend/tests/fuso-conclusoes.integration.test.js` (rode também com
 `PGOPTIONS="-c timezone=UTC"`, que reproduz a produção).
 
+## Cores e tema escuro (frontend)
+
+Desde 18/12/2026 o frontend tem tema claro/escuro, opcional por pessoa: botão no menu
+lateral; a escolha fica no navegador (`localStorage` `aguia_tema`) e vira `data-tema` na tag
+`<html>` antes da primeira pintura (script em `frontend/public/index.html`). As cores das telas
+convertidas vêm das variáveis de `frontend/src/styles/tema.css`: o valor claro é a cor Tailwind
+que estava no código e o escuro é derivado pelo tom e pelo papel (fundo, borda, texto).
+
+- **Telas convertidas:** Dashboard, Protocolos, Fila de Atendimento do registrador, Fila de
+  Conferência, Usucapião, Minha Produtividade, Histórico, Devolução e o menu. Nelas **não
+  escreva cor fixa nova**: use `var(--...)` (ex.: `color: 'var(--slate-500)'`,
+  `background: 'var(--cor-superficie)'`). Cor fixa só para fundo saturado de botão/badge,
+  gradiente, sombra e overlay, que são iguais nos dois temas.
+- **Telas ainda não convertidas** ficam presas no claro: `ROTAS_SO_TEMA_CLARO` em
+  `frontend/src/App.jsx` (Serviços, Funcionários, Relatórios, Configurações, Painel), o layout
+  do Atendente (o botão não aparece para ele) e o Login. Ao converter uma delas, tire-a da lista.
+- `var()` não aceita sufixo de alfa concatenado (`${cor}20`): por isso as cores dos itens do
+  menu continuam literais.
+- Deploy, verificação e próximas etapas: [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md).
+
 ## Migrations
 
 - Ficam em `backend/migrations/*.sql`, numeradas sequencialmente.
@@ -158,6 +178,7 @@ confirmando com o usuário antes, é uma escrita destrutiva no banco.
 - [DEPLOY_ATENDIMENTO.md](DEPLOY_ATENDIMENTO.md) - guia de deploy vivo da feature Atendimento/Devolução (ver regra acima).
 - [DEPLOY_CONFERENCIA.md](DEPLOY_CONFERENCIA.md) - guia de deploy vivo da Fila de Conferência (migration 010 ANTES do código novo; rollback).
 - [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md) - roteiro para outra IA levar a atualização de dezembro/2026 (Fila de Conferência + fuso das conclusões + filtro do Dashboard) ao 4RI e ao 6RI.
+- [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md) - guia de deploy vivo do tema escuro (só frontend, sem migration; como foi testado; próximas etapas).
 - [DEPLOY_PRAZO_DATA_BASE.md](DEPLOY_PRAZO_DATA_BASE.md) - guia de deploy vivo da correção do prazo (data-base na puxada/distribuição), com migration 009 e script de recálculo.
 - [APRESENTACAO_SISTEMA.md](APRESENTACAO_SISTEMA.md) - prompt pronto para gerar uma apresentação/slides do sistema em outra IA.
 - Este arquivo (`AGENTS.md`) - handoff entre agentes/máquinas.

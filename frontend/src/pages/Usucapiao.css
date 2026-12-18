@@ -1,6 +1,6 @@
 @keyframes piscar-vermelho {
-  0%, 100% { background-color: #fef2f2; color: #ef4444; opacity: 1; }
-  50%       { background-color: #fecaca; color: #b91c1c; opacity: 0.65; }
+  0%, 100% { background-color: var(--red-50); color: var(--red-500-texto); opacity: 1; }
+  50%       { background-color: var(--red-200); color: var(--red-700); opacity: 0.65; }
 }
 
 .prazo-vence-hoje {

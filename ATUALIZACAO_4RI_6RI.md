@@ -13,6 +13,7 @@ o Michael).
 | **Fila de Conferência** | Botão 🔎 "Enviar para Conferência" em Protocolos (conclui e conta a produtividade), aba nova "Fila de Conferência" com limite de 24h úteis, puxar/distribuir para outro registrador, card no Dashboard. Detalhes e roteiro de teste em [DEPLOY_CONFERENCIA.md](DEPLOY_CONFERENCIA.md). | **Sim - 010** |
 | **Correção do fuso das conclusões** | Dashboard, Histórico de Produção, Relatórios e API de Produtividade contavam as conclusões feitas depois das 16h de Manaus no dia seguinte (no 1RI eram 21% das conclusões). "Concluir" gravava `data_conclusao` com o dia UTC. "Minha Produtividade" lê as conclusões do histórico e o grupo "Em andamento" deixa de vir vazio. Regra em [AGENTS.md](AGENTS.md) ("dia das conclusões"). | Não |
 | **Filtro por responsável no Dashboard** | Seletor "Responsável" ao lado do período. | Não |
+| **Tema escuro (opcional)** | Botão "🌙 Tema escuro" no menu; as telas do registrador ganham versão escura e o tema claro fica igual. Vem junto no rebuild do frontend se o `main` já tiver o commit do tema (confira com `git log --oneline -- DEPLOY_TEMA_ESCURO.md`). Ver [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md). | Não |
 | **Frontend acumulado** | O 4RI e o 6RI estão com o frontend antigo (não foi reconstruído nos deploys de novembro). Reconstruí-lo traz também correções antigas, como o "VENCIDO um dia antes" (commit `3586652`). | - |
 
 Depois da atualização, os totais de produtividade de **dias passados** podem mudar
@@ -193,6 +194,7 @@ pelos do servidor):
 ```bash
 JS=$(curl -s http://localhost:3001/ | grep -o 'static/js/main[^"]*\.js' | head -1)
 curl -s http://localhost:3001/$JS | grep -c 'Fila de Confer'     # >= 1
+curl -s http://localhost:3001/$JS | grep -c 'aguia_tema'         # >= 1 se o main já tinha o tema escuro
 ```
 
 Impacto da correção do fuso (opcional, para o registro - mostra quantas conclusões dos

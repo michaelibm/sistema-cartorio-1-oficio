@@ -9,7 +9,7 @@
   transition: margin-left 0.3s ease;
   padding: 2rem;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--cor-fundo);
 }
 
 /* Quando o sidebar está recolhido, ajusta a margem */

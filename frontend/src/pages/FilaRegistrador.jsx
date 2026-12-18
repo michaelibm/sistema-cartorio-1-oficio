@@ -3,9 +3,9 @@ import { API_URL, getServicos, getFuncionarios } from "../services/api";
 import "./Protocolos.css";
 
 const PRIORIDADE_CONFIG = {
-  1: { label: "Baixa",   cor: "#6b7280", bg: "#f3f4f6", emoji: "🔵" },
-  2: { label: "Média",   cor: "#d97706", bg: "#fef3c7", emoji: "🟡" },
-  3: { label: "Oficial", cor: "#dc2626", bg: "#fee2e2", emoji: "🔴" },
+  1: { label: "Baixa",   cor: "var(--gray-500)", bg: "var(--gray-100)", emoji: "🔵" },
+  2: { label: "Média",   cor: "var(--amber-600-texto)", bg: "var(--amber-100)", emoji: "🟡" },
+  3: { label: "Oficial", cor: "var(--red-600-texto)", bg: "var(--red-100)", emoji: "🔴" },
 };
 
 export default function FilaRegistrador({ usuario }) {
@@ -154,7 +154,7 @@ export default function FilaRegistrador({ usuario }) {
 
       {erro && <div className="alert-moderno alert-error-moderno" style={{ marginBottom: "1rem" }}>{erro}</div>}
       {sucesso && (
-        <div className="alert-moderno" style={{ background: "#f0fdf4", color: "#065f46", border: "1px solid #d1fae5", marginBottom: "1rem" }}>
+        <div className="alert-moderno" style={{ background: "var(--green-50)", color: "var(--emerald-800)", border: "1px solid var(--emerald-100)", marginBottom: "1rem" }}>
           {sucesso}
         </div>
       )}
@@ -163,7 +163,7 @@ export default function FilaRegistrador({ usuario }) {
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "center",
         marginBottom: "1.25rem", padding: "1rem 1.25rem",
-        background: "white", borderRadius: 12, border: "1px solid #e5e7eb",
+        background: "var(--cor-superficie)", borderRadius: 12, border: "1px solid var(--gray-200)",
         boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", flex: 1 }}>
@@ -173,20 +173,20 @@ export default function FilaRegistrador({ usuario }) {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="🔍 Buscar por número..."
             style={{
-              padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e5e7eb",
+              padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--gray-200)",
               fontSize: 14, outline: "none", width: 220,
             }}
           />
-          <span style={{ color: "#64748b", fontSize: 14 }}>
-            <strong style={{ color: "#1f2937" }}>{filaFiltrada.length}</strong>
+          <span style={{ color: "var(--slate-500)", fontSize: 14 }}>
+            <strong style={{ color: "var(--gray-800)" }}>{filaFiltrada.length}</strong>
             {busca ? ` de ${fila.length}` : ""} na fila
             {selecionados.size > 0 && (
-              <> · <strong style={{ color: "#f59e0b" }}>{selecionados.size}</strong> selecionado(s)</>
+              <> · <strong style={{ color: "var(--amber-500-texto)" }}>{selecionados.size}</strong> selecionado(s)</>
             )}
           </span>
           {selecionados.size > 0 && (
             <button onClick={() => setSelecionados(new Set())}
-              style={{ fontSize: 12, color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}>
+              style={{ fontSize: 12, color: "var(--slate-400)", background: "none", border: "none", cursor: "pointer" }}>
               Limpar seleção
             </button>
           )}
@@ -213,21 +213,21 @@ export default function FilaRegistrador({ usuario }) {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: "center", padding: "4rem", color: "#94a3b8" }}>
+        <div style={{ textAlign: "center", padding: "4rem", color: "var(--slate-400)" }}>
           <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>⏳</div>
           Carregando fila...
         </div>
       ) : fila.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "5rem", background: "white", borderRadius: 16, border: "1px solid #e5e7eb" }}>
+        <div style={{ textAlign: "center", padding: "5rem", background: "var(--cor-superficie)", borderRadius: 16, border: "1px solid var(--gray-200)" }}>
           <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>✅</div>
-          <div style={{ fontWeight: 700, fontSize: "1.1rem", color: "#1f2937", marginBottom: 8 }}>Fila vazia!</div>
-          <div style={{ color: "#64748b" }}>Nenhum protocolo aguardando atendimento.</div>
+          <div style={{ fontWeight: 700, fontSize: "1.1rem", color: "var(--gray-800)", marginBottom: 8 }}>Fila vazia!</div>
+          <div style={{ color: "var(--slate-500)" }}>Nenhum protocolo aguardando atendimento.</div>
         </div>
       ) : (
         <>
           {oficiais.length > 0 && (
             <div style={{ marginBottom: "1.5rem" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--red-600-texto)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
                 🔴 PRIORIDADE OFICIAL ({oficiais.length})
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
@@ -243,7 +243,7 @@ export default function FilaRegistrador({ usuario }) {
           {demais.length > 0 && (
             <div>
               {oficiais.length > 0 && (
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--slate-500)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
                   OUTROS ({demais.length})
                 </div>
               )}
@@ -269,13 +269,13 @@ export default function FilaRegistrador({ usuario }) {
             <h2 style={{ textAlign: "center", marginBottom: "0.5rem" }}>Iniciar Atendimento</h2>
 
             {modalConfirm === "multi" ? (
-              <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+              <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
                 Você vai iniciar <strong>{selecionados.size} protocolo(s)</strong> simultaneamente.<br />
                 Todos vão para <strong>Em andamento</strong> na sua lista.
               </p>
             ) : (
               <>
-                <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+                <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
                   Protocolo <strong>#{modalConfirm.numero}</strong>
                   {modalConfirm.nome_cliente && <> — <strong>{modalConfirm.nome_cliente}</strong></>}
                   <br />Vai para <strong>Em andamento</strong> na sua lista.
@@ -298,7 +298,7 @@ export default function FilaRegistrador({ usuario }) {
               </>
             )}
 
-            <div style={{ background: "#dbeafe", border: "1px solid #93c5fd", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.5rem", fontSize: 13, color: "#1e40af" }}>
+            <div style={{ background: "var(--blue-100)", border: "1px solid var(--blue-300)", borderRadius: 8, padding: "0.75rem 1rem", marginBottom: "1.5rem", fontSize: 13, color: "var(--blue-800)" }}>
               💡 Acesse <strong>Protocolos</strong> para trabalhar neles após iniciar.
             </div>
 
@@ -323,7 +323,7 @@ export default function FilaRegistrador({ usuario }) {
               <span style={{ fontSize: "3rem" }}>📤</span>
             </div>
             <h2 style={{ textAlign: "center", marginBottom: "0.5rem" }}>Distribuir Protocolos</h2>
-            <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+            <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
               Você vai distribuir <strong>{selecionados.size} protocolo(s)</strong> selecionado(s)
               para um registrador. Todos vão para <strong>Em andamento</strong> na lista dele.
             </p>
@@ -356,7 +356,7 @@ export default function FilaRegistrador({ usuario }) {
                   <option key={s.id} value={s.id}>{s.nome}</option>
                 ))}
               </select>
-              <small style={{ display: "block", marginTop: "0.25rem", color: "#666" }}>
+              <small style={{ display: "block", marginTop: "0.25rem", color: "var(--gray-500)" }}>
                 Esse serviço será aplicado a todos os protocolos selecionados.
               </small>
             </div>
@@ -404,10 +404,10 @@ function CardProtocolo({ p, selecionado, onToggle, onPuxar }) {
 
   return (
     <div onClick={onToggle} style={{
-      border: `1px solid ${selecionado ? "#10b981" : p.prioridade === 3 ? "#fca5a5" : "#e5e7eb"}`,
+      border: `1px solid ${selecionado ? "#10b981" : p.prioridade === 3 ? "var(--red-300)" : "var(--gray-200)"}`,
       borderLeft: `4px solid ${selecionado ? "#10b981" : cfg.cor}`,
       borderRadius: 12, padding: "1rem 1.25rem",
-      background: selecionado ? "#f0fdf4" : p.prioridade === 3 ? "#fff8f8" : "white",
+      background: selecionado ? "var(--green-50)" : p.prioridade === 3 ? "var(--red-50)" : "var(--cor-superficie)",
       cursor: "pointer", transition: "all 0.15s",
       display: "flex", alignItems: "center", gap: "1rem",
       boxShadow: selecionado ? "0 0 0 2px #10b98140" : "none",
@@ -415,8 +415,8 @@ function CardProtocolo({ p, selecionado, onToggle, onPuxar }) {
       {/* Checkbox visual */}
       <div style={{
         width: 22, height: 22, borderRadius: 6, flexShrink: 0,
-        border: `2px solid ${selecionado ? "#10b981" : "#d1d5db"}`,
-        background: selecionado ? "#10b981" : "white",
+        border: `2px solid ${selecionado ? "#10b981" : "var(--gray-300)"}`,
+        background: selecionado ? "#10b981" : "var(--cor-superficie)",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: 13, color: "white", fontWeight: 700,
       }}>
@@ -425,26 +425,26 @@ function CardProtocolo({ p, selecionado, onToggle, onPuxar }) {
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: 3 }}>
-          <strong style={{ fontSize: 15, color: "#1f2937" }}>#{p.numero}</strong>
+          <strong style={{ fontSize: 15, color: "var(--gray-800)" }}>#{p.numero}</strong>
           <span style={{ padding: "0.15rem 0.5rem", borderRadius: 99, background: cfg.bg, color: cfg.cor, fontSize: 11, fontWeight: 700 }}>
             {cfg.emoji} {cfg.label}
           </span>
           {diasNaFila > 0 && (
-            <span style={{ fontSize: 11, color: diasNaFila >= 2 ? "#dc2626" : "#d97706", fontWeight: 600 }}>
+            <span style={{ fontSize: 11, color: diasNaFila >= 2 ? "var(--red-600-texto)" : "var(--amber-600-texto)", fontWeight: 600 }}>
               ⏱ {diasNaFila}d na fila
             </span>
           )}
         </div>
-        <div style={{ fontSize: 13, color: "#64748b" }}>{p.servico_nome}</div>
+        <div style={{ fontSize: 13, color: "var(--slate-500)" }}>{p.servico_nome}</div>
         {(criadoEm || criadoPor) && (
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
-            📅 Criado{criadoEm && <> em <strong style={{ color: "#64748b", fontWeight: 600 }}>{criadoEm}</strong></>}
-            {criadoPor && <> por <strong style={{ color: "#64748b", fontWeight: 600 }}>{criadoPor}</strong></>}
+          <div style={{ fontSize: 12, color: "var(--slate-400)", marginTop: 2 }}>
+            📅 Criado{criadoEm && <> em <strong style={{ color: "var(--slate-500)", fontWeight: 600 }}>{criadoEm}</strong></>}
+            {criadoPor && <> por <strong style={{ color: "var(--slate-500)", fontWeight: 600 }}>{criadoPor}</strong></>}
           </div>
         )}
-        {p.nome_cliente && <div style={{ fontSize: 13, color: "#374151", fontWeight: 500, marginTop: 2 }}>👤 {p.nome_cliente}</div>}
+        {p.nome_cliente && <div style={{ fontSize: 13, color: "var(--gray-700)", fontWeight: 500, marginTop: 2 }}>👤 {p.nome_cliente}</div>}
         {p.observacoes && (
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, fontStyle: "italic", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <div style={{ fontSize: 12, color: "var(--slate-400)", marginTop: 2, fontStyle: "italic", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {p.observacoes}
           </div>
         )}

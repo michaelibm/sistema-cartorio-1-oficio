@@ -1,0 +1,245 @@
+/*
+  Tema do sistema (claro e escuro).
+
+  Regra: o valor CLARO de cada variavel e exatamente a cor que estava no codigo
+  antes da centralizacao (Tailwind). O valor ESCURO e escolhido pelo tom e pelo
+  papel da cor:
+    - cinzas (slate/gray): tons 50-900 invertidos (50 = fundo sutil ... 900 = texto forte);
+    - saturadas 50-300 (fundos e bordas): a cor base com transparencia sobre a superficie escura;
+    - saturadas em texto (-texto, tons 400-600, e 700-900): o tom 300 da mesma cor;
+    - --cor-fundo: fundo da pagina; --cor-superficie: fundo de cartoes, modais, inputs e tabelas.
+
+  Telas ja convertidas NAO devem receber cores fixas novas: use sempre estas variaveis.
+  Fundos saturados, gradientes, sombras e overlays continuam literais (iguais nos dois temas).
+
+  Telas ainda nao convertidas (Atendente, Login, Painel, Servicos, Funcionarios,
+  Relatorios, Configuracoes) ficam presas no claro com data-tema="claro".
+*/
+
+:root,
+[data-tema="claro"] {
+  color-scheme: light;
+
+  /* Semanticas */
+  --cor-fundo: #f8fafc;
+  --cor-superficie: #ffffff;
+
+  /* slate */
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-300-texto: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+
+  /* gray */
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+
+  /* red */
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-200: #fecaca;
+  --red-300: #fca5a5;
+  --red-500-texto: #ef4444;
+  --red-600-texto: #dc2626;
+  --red-700: #b91c1c;
+  --red-800: #991b1b;
+
+  /* amber */
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-500-texto: #f59e0b;
+  --amber-600-texto: #d97706;
+  --amber-700: #b45309;
+  --amber-800: #92400e;
+
+  /* emerald */
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-200: #a7f3d0;
+  --emerald-300: #6ee7b7;
+  --emerald-500-texto: #10b981;
+  --emerald-600-texto: #059669;
+  --emerald-800: #065f46;
+
+  /* green */
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-300: #86efac;
+  --green-600-texto: #16a34a;
+  --green-700: #15803d;
+
+  /* blue */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-500-texto: #3b82f6;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+
+  /* sky */
+  --sky-50: #f0f9ff;
+  --sky-100: #e0f2fe;
+  --sky-200: #bae6fd;
+  --sky-700: #0369a1;
+  --sky-900: #0c4a6e;
+
+  /* cyan */
+  --cyan-50: #ecfeff;
+  --cyan-600-texto: #0891b2;
+
+  /* indigo */
+  --indigo-50: #eef2ff;
+  --indigo-100: #e0e7ff;
+  --indigo-200: #c7d2fe;
+  --indigo-300: #a5b4fc;
+  --indigo-500-texto: #6366f1;
+  --indigo-700: #4338ca;
+
+  /* violet */
+  --violet-100: #ede9fe;
+  --violet-600-texto: #7c3aed;
+
+  /* orange */
+  --orange-50: #fff7ed;
+  --orange-100: #ffedd5;
+  --orange-700: #c2410c;
+
+  /* rose */
+  --rose-50: #fff1f2;
+  --rose-100: #ffe4e6;
+
+  /* yellow */
+  --yellow-100: #fef9c3;
+  --yellow-700: #a16207;
+}
+
+[data-tema="escuro"] {
+  color-scheme: dark;
+
+  /* Semanticas */
+  --cor-fundo: #0f172a;
+  --cor-superficie: #1e293b;
+
+  /* slate */
+  --slate-50: #172033;
+  --slate-100: #273449;
+  --slate-200: #334155;
+  --slate-300: #475569;
+  --slate-300-texto: #64748b;
+  --slate-400: #94a3b8;
+  --slate-500: #a3b1c6;
+  --slate-600: #cbd5e1;
+  --slate-700: #e2e8f0;
+  --slate-800: #f1f5f9;
+
+  /* gray */
+  --gray-50: #172033;
+  --gray-100: #273449;
+  --gray-200: #334155;
+  --gray-300: #475569;
+  --gray-400: #94a3b8;
+  --gray-500: #a3b1c6;
+  --gray-600: #cbd5e1;
+  --gray-700: #e2e8f0;
+  --gray-800: #f1f5f9;
+
+  /* red */
+  --red-50: rgba(239, 68, 68, .10);
+  --red-100: rgba(239, 68, 68, .16);
+  --red-200: rgba(239, 68, 68, .28);
+  --red-300: rgba(239, 68, 68, .50);
+  --red-500-texto: #fca5a5;
+  --red-600-texto: #fca5a5;
+  --red-700: #fca5a5;
+  --red-800: #fca5a5;
+
+  /* amber (tons quentes com mais opacidade: a .10 o âmbar e o azul do fundo se anulam e viram cinza) */
+  --amber-50: rgba(245, 158, 11, .18);
+  --amber-100: rgba(245, 158, 11, .24);
+  --amber-200: rgba(245, 158, 11, .36);
+  --amber-500-texto: #fcd34d;
+  --amber-600-texto: #fcd34d;
+  --amber-700: #fcd34d;
+  --amber-800: #fcd34d;
+
+  /* emerald */
+  --emerald-50: rgba(16, 185, 129, .10);
+  --emerald-100: rgba(16, 185, 129, .16);
+  --emerald-200: rgba(16, 185, 129, .28);
+  --emerald-300: rgba(16, 185, 129, .50);
+  --emerald-500-texto: #6ee7b7;
+  --emerald-600-texto: #6ee7b7;
+  --emerald-800: #6ee7b7;
+
+  /* green */
+  --green-50: rgba(34, 197, 94, .10);
+  --green-100: rgba(34, 197, 94, .16);
+  --green-300: rgba(34, 197, 94, .50);
+  --green-600-texto: #86efac;
+  --green-700: #86efac;
+
+  /* blue */
+  --blue-50: rgba(59, 130, 246, .10);
+  --blue-100: rgba(59, 130, 246, .16);
+  --blue-200: rgba(59, 130, 246, .28);
+  --blue-300: rgba(59, 130, 246, .50);
+  --blue-500-texto: #93c5fd;
+  --blue-700: #93c5fd;
+  --blue-800: #93c5fd;
+
+  /* sky */
+  --sky-50: rgba(14, 165, 233, .10);
+  --sky-100: rgba(14, 165, 233, .16);
+  --sky-200: rgba(14, 165, 233, .28);
+  --sky-700: #7dd3fc;
+  --sky-900: #7dd3fc;
+
+  /* cyan */
+  --cyan-50: rgba(6, 182, 212, .10);
+  --cyan-600-texto: #67e8f9;
+
+  /* indigo */
+  --indigo-50: rgba(99, 102, 241, .10);
+  --indigo-100: rgba(99, 102, 241, .16);
+  --indigo-200: rgba(99, 102, 241, .28);
+  --indigo-300: rgba(99, 102, 241, .50);
+  --indigo-500-texto: #a5b4fc;
+  --indigo-700: #a5b4fc;
+
+  /* violet */
+  --violet-100: rgba(139, 92, 246, .16);
+  --violet-600-texto: #c4b5fd;
+
+  /* orange (tom quente: mais opacidade, como o amber) */
+  --orange-50: rgba(249, 115, 22, .18);
+  --orange-100: rgba(249, 115, 22, .24);
+  --orange-700: #fdba74;
+
+  /* rose */
+  --rose-50: rgba(244, 63, 94, .10);
+  --rose-100: rgba(244, 63, 94, .16);
+
+  /* yellow (tom quente: mais opacidade, como o amber) */
+  --yellow-100: rgba(234, 179, 8, .24);
+  --yellow-700: #fde047;
+}
+
+/* Subarvore presa no claro dentro do escuro: refaz a cor de texto padrao (senao herdaria o branco). */
+[data-tema="claro"] {
+  color: CanvasText;
+}

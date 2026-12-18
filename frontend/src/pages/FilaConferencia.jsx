@@ -182,12 +182,12 @@ export default function FilaConferencia({ usuario }) {
 
       {erro && <div className="alert-moderno alert-error-moderno" style={{ marginBottom: "1rem" }}>{erro}</div>}
       {sucesso && (
-        <div className="alert-moderno" style={{ background: "#f0fdf4", color: "#065f46", border: "1px solid #d1fae5", marginBottom: "1rem" }}>
+        <div className="alert-moderno" style={{ background: "var(--green-50)", color: "var(--emerald-800)", border: "1px solid var(--emerald-100)", marginBottom: "1rem" }}>
           {sucesso}
         </div>
       )}
       {resultadoDistribuicao && (
-        <div className="alert-moderno" style={{ background: "#f8fafc", color: "#1f2937", border: "1px solid #e2e8f0", marginBottom: "1rem" }}>
+        <div className="alert-moderno" style={{ background: "var(--slate-50)", color: "var(--gray-800)", border: "1px solid var(--slate-200)", marginBottom: "1rem" }}>
           <div>
             ✅ {resultadoDistribuicao.distribuidos.length} protocolo(s) distribuído(s) para {resultadoDistribuicao.nome}.
             {resultadoDistribuicao.recusados.length > 0 && (
@@ -195,7 +195,7 @@ export default function FilaConferencia({ usuario }) {
             )}
           </div>
           {resultadoDistribuicao.recusados.length > 0 && (
-            <ul style={{ margin: "0.5rem 0 0 1.25rem", fontSize: 13, color: "#b91c1c" }}>
+            <ul style={{ margin: "0.5rem 0 0 1.25rem", fontSize: 13, color: "var(--red-700)" }}>
               {resultadoDistribuicao.recusados.map((r) => (
                 <li key={r.numero}>#{r.numero}: {r.motivo}</li>
               ))}
@@ -203,7 +203,7 @@ export default function FilaConferencia({ usuario }) {
           )}
           <button
             onClick={() => setResultadoDistribuicao(null)}
-            style={{ marginTop: "0.5rem", fontSize: 12, color: "#64748b", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            style={{ marginTop: "0.5rem", fontSize: 12, color: "var(--slate-500)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
           >
             Fechar aviso
           </button>
@@ -214,7 +214,7 @@ export default function FilaConferencia({ usuario }) {
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "center",
         marginBottom: "1.25rem", padding: "1rem 1.25rem",
-        background: "white", borderRadius: 12, border: "1px solid #e5e7eb",
+        background: "var(--cor-superficie)", borderRadius: 12, border: "1px solid var(--gray-200)",
         boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", flex: 1 }}>
@@ -224,20 +224,20 @@ export default function FilaConferencia({ usuario }) {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="🔍 Buscar por número..."
             style={{
-              padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e5e7eb",
+              padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--gray-200)",
               fontSize: 14, outline: "none", width: 220,
             }}
           />
-          <span style={{ color: "#64748b", fontSize: 14 }}>
-            <strong style={{ color: "#1f2937" }}>{filaFiltrada.length}</strong>
+          <span style={{ color: "var(--slate-500)", fontSize: 14 }}>
+            <strong style={{ color: "var(--gray-800)" }}>{filaFiltrada.length}</strong>
             {busca ? ` de ${fila.length}` : ""} na conferência
             {selecionados.size > 0 && (
-              <> · <strong style={{ color: "#0369a1" }}>{selecionados.size}</strong> selecionado(s)</>
+              <> · <strong style={{ color: "var(--sky-700)" }}>{selecionados.size}</strong> selecionado(s)</>
             )}
           </span>
           {selecionados.size > 0 && (
             <button onClick={() => setSelecionados(new Set())}
-              style={{ fontSize: 12, color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}>
+              style={{ fontSize: 12, color: "var(--slate-400)", background: "none", border: "none", cursor: "pointer" }}>
               Limpar seleção
             </button>
           )}
@@ -258,21 +258,21 @@ export default function FilaConferencia({ usuario }) {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: "center", padding: "4rem", color: "#94a3b8" }}>
+        <div style={{ textAlign: "center", padding: "4rem", color: "var(--slate-400)" }}>
           <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>⏳</div>
           Carregando fila...
         </div>
       ) : fila.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "5rem", background: "white", borderRadius: 16, border: "1px solid #e5e7eb" }}>
+        <div style={{ textAlign: "center", padding: "5rem", background: "var(--cor-superficie)", borderRadius: 16, border: "1px solid var(--gray-200)" }}>
           <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>✅</div>
-          <div style={{ fontWeight: 700, fontSize: "1.1rem", color: "#1f2937", marginBottom: 8 }}>Fila vazia!</div>
-          <div style={{ color: "#64748b" }}>Nenhum protocolo aguardando conferência.</div>
+          <div style={{ fontWeight: 700, fontSize: "1.1rem", color: "var(--gray-800)", marginBottom: 8 }}>Fila vazia!</div>
+          <div style={{ color: "var(--slate-500)" }}>Nenhum protocolo aguardando conferência.</div>
         </div>
       ) : (
         <>
           {atrasados.length > 0 && (
             <div style={{ marginBottom: "1.5rem" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--red-600-texto)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
                 🔴 ATRASADOS ({atrasados.length})
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
@@ -284,7 +284,7 @@ export default function FilaConferencia({ usuario }) {
           {noPrazo.length > 0 && (
             <div>
               {atrasados.length > 0 && (
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--slate-500)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.75rem" }}>
                   NO PRAZO ({noPrazo.length})
                 </div>
               )}
@@ -304,7 +304,7 @@ export default function FilaConferencia({ usuario }) {
               <span style={{ fontSize: "3rem" }}>🔎</span>
             </div>
             <h2 style={{ textAlign: "center", marginBottom: "0.5rem" }}>Puxar para Conferência</h2>
-            <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+            <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
               Protocolo <strong>#{modalPuxar.numero}</strong>
               <br />Vai para <strong>Em andamento</strong> na sua lista.
             </p>
@@ -345,7 +345,7 @@ export default function FilaConferencia({ usuario }) {
               <span style={{ fontSize: "3rem" }}>📤</span>
             </div>
             <h2 style={{ textAlign: "center", marginBottom: "0.5rem" }}>Distribuir Conferências</h2>
-            <p style={{ textAlign: "center", color: "#64748b", fontSize: 14, marginBottom: "1.25rem" }}>
+            <p style={{ textAlign: "center", color: "var(--slate-500)", fontSize: 14, marginBottom: "1.25rem" }}>
               Você vai distribuir <strong>{selecionados.size} protocolo(s)</strong> para um registrador.
               Quem executou o protocolo não pode conferi-lo: esses serão recusados.
             </p>
@@ -378,7 +378,7 @@ export default function FilaConferencia({ usuario }) {
                   <option key={s.id} value={s.id}>{s.nome}</option>
                 ))}
               </select>
-              <small style={{ display: "block", marginTop: "0.25rem", color: "#666" }}>
+              <small style={{ display: "block", marginTop: "0.25rem", color: "var(--gray-500)" }}>
                 Esse serviço será aplicado a todos os protocolos selecionados.
               </small>
             </div>
@@ -402,9 +402,9 @@ export default function FilaConferencia({ usuario }) {
 }
 
 const CORES_SLA = {
-  normal:   { cor: "#0369a1", bg: "#e0f2fe" },
-  alerta:   { cor: "#b45309", bg: "#fef3c7" },
-  atrasado: { cor: "#b91c1c", bg: "#fee2e2" },
+  normal:   { cor: "var(--sky-700)", bg: "var(--sky-100)" },
+  alerta:   { cor: "var(--amber-700)", bg: "var(--amber-100)" },
+  atrasado: { cor: "var(--red-700)", bg: "var(--red-100)" },
 };
 
 function CardConferencia({ c, agora, ehRegistrador, podeDistribuir, selecionado, onToggle, onPuxar }) {
@@ -417,10 +417,10 @@ function CardConferencia({ c, agora, ehRegistrador, podeDistribuir, selecionado,
     <div
       onClick={podeDistribuir ? onToggle : undefined}
       style={{
-        border: `1px solid ${selecionado ? "#6366f1" : atrasado ? "#fca5a5" : "#e5e7eb"}`,
+        border: `1px solid ${selecionado ? "#6366f1" : atrasado ? "var(--red-300)" : "var(--gray-200)"}`,
         borderLeft: `4px solid ${selecionado ? "#6366f1" : atrasado ? "#dc2626" : sla.tipo === "alerta" ? "#f59e0b" : "#0ea5e9"}`,
         borderRadius: 12, padding: "1rem 1.25rem",
-        background: selecionado ? "#eef2ff" : atrasado ? "#fff8f8" : "white",
+        background: selecionado ? "var(--indigo-50)" : atrasado ? "var(--red-50)" : "var(--cor-superficie)",
         cursor: podeDistribuir ? "pointer" : "default", transition: "all 0.15s",
         display: "flex", alignItems: "center", gap: "1rem",
         boxShadow: selecionado ? "0 0 0 2px #6366f140" : "none",
@@ -429,8 +429,8 @@ function CardConferencia({ c, agora, ehRegistrador, podeDistribuir, selecionado,
       {podeDistribuir && (
         <div style={{
           width: 22, height: 22, borderRadius: 6, flexShrink: 0,
-          border: `2px solid ${selecionado ? "#6366f1" : "#d1d5db"}`,
-          background: selecionado ? "#6366f1" : "white",
+          border: `2px solid ${selecionado ? "#6366f1" : "var(--gray-300)"}`,
+          background: selecionado ? "#6366f1" : "var(--cor-superficie)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 13, color: "white", fontWeight: 700,
         }}>
@@ -440,19 +440,19 @@ function CardConferencia({ c, agora, ehRegistrador, podeDistribuir, selecionado,
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: 3 }}>
-          <strong style={{ fontSize: 15, color: "#1f2937" }}>#{c.numero}</strong>
+          <strong style={{ fontSize: 15, color: "var(--gray-800)" }}>#{c.numero}</strong>
           <span style={{ padding: "0.15rem 0.5rem", borderRadius: 99, background: cores.bg, color: cores.cor, fontSize: 11, fontWeight: 700 }}>
             {sla.texto}
           </span>
         </div>
-        <div style={{ fontSize: 13, color: "#64748b" }}>{c.servico_nome}</div>
-        <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
-          👤 Executado por <strong style={{ color: "#64748b", fontWeight: 600 }}>{c.executado_por_nome || "—"}</strong>
-          {" · "}📅 Enviado em <strong style={{ color: "#64748b", fontWeight: 600 }}>{formatarDataHora(c.enviado_em)}</strong>
-          {" · "}⏳ Limite <strong style={{ color: "#64748b", fontWeight: 600 }}>{formatarDataHora(c.prazo_limite)}</strong>
+        <div style={{ fontSize: 13, color: "var(--slate-500)" }}>{c.servico_nome}</div>
+        <div style={{ fontSize: 12, color: "var(--slate-400)", marginTop: 2 }}>
+          👤 Executado por <strong style={{ color: "var(--slate-500)", fontWeight: 600 }}>{c.executado_por_nome || "—"}</strong>
+          {" · "}📅 Enviado em <strong style={{ color: "var(--slate-500)", fontWeight: 600 }}>{formatarDataHora(c.enviado_em)}</strong>
+          {" · "}⏳ Limite <strong style={{ color: "var(--slate-500)", fontWeight: 600 }}>{formatarDataHora(c.prazo_limite)}</strong>
         </div>
         {c.observacoes && (
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, fontStyle: "italic", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <div style={{ fontSize: 12, color: "var(--slate-400)", marginTop: 2, fontStyle: "italic", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {c.observacoes}
           </div>
         )}
@@ -467,7 +467,7 @@ function CardConferencia({ c, agora, ehRegistrador, podeDistribuir, selecionado,
             🔎 Puxar
           </button>
           {bloqueado && (
-            <span style={{ fontSize: 11, color: "#b45309" }}>Você executou este protocolo</span>
+            <span style={{ fontSize: 11, color: "var(--amber-700)" }}>Você executou este protocolo</span>
           )}
         </div>
       )}

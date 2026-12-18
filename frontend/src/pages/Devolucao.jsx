@@ -88,14 +88,14 @@ export default function Devolucao({ usuario }) {
 
       {erro && <div className="alert-moderno alert-error-moderno" style={{ marginBottom: "1rem" }}>⚠️ {erro}</div>}
       {sucesso && (
-        <div className="alert-moderno" style={{ background: "#f0fdf4", color: "#065f46", border: "1px solid #d1fae5", marginBottom: "1rem" }}>
+        <div className="alert-moderno" style={{ background: "var(--green-50)", color: "var(--emerald-800)", border: "1px solid var(--emerald-100)", marginBottom: "1rem" }}>
           {sucesso}
         </div>
       )}
 
       {/* ===== Consulta de localização ===== */}
       <div className="protocolos-card" style={{ padding: "1.5rem", marginBottom: "1.5rem" }}>
-        <h3 style={{ margin: "0 0 1rem", color: "#1f2937", fontSize: "1.05rem", fontWeight: 700 }}>
+        <h3 style={{ margin: "0 0 1rem", color: "var(--gray-800)", fontSize: "1.05rem", fontWeight: 700 }}>
           🔍 Com quem está o protocolo?
         </h3>
         <form onSubmit={buscarLocalizacao} style={{ display: "flex", gap: "0.75rem" }}>
@@ -116,11 +116,11 @@ export default function Devolucao({ usuario }) {
 
         {resultadosBusca && (
           resultadosBusca.length === 0 ? (
-            <div style={{ marginTop: "1rem", color: "#94a3b8", fontSize: 14 }}>Nenhum protocolo encontrado.</div>
+            <div style={{ marginTop: "1rem", color: "var(--slate-400)", fontSize: 14 }}>Nenhum protocolo encontrado.</div>
           ) : (
             <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               {resultadosBusca.map((r) => (
-                <div key={r.protocolo_id} style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: "1rem" }}>
+                <div key={r.protocolo_id} style={{ border: "1px solid var(--gray-200)", borderRadius: 10, padding: "1rem" }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.4rem 1.5rem", fontSize: 14 }}>
                     <div><strong>Protocolo:</strong> #{r.numero}</div>
                     <div><strong>Status atual:</strong> {r.status}</div>
@@ -133,7 +133,7 @@ export default function Devolucao({ usuario }) {
                     <div><strong>Origem anterior:</strong> {r.origem_anterior || "-"}</div>
                   </div>
                   {r.encaminhamento_atendimento && (
-                    <div style={{ marginTop: 8, fontSize: 12, color: "#1d4ed8" }}>
+                    <div style={{ marginTop: 8, fontSize: 12, color: "var(--blue-700)" }}>
                       📨 {TIPO_LABEL[r.encaminhamento_atendimento.tipo] || r.encaminhamento_atendimento.tipo}
                       {r.encaminhamento_atendimento.onr && " · ONR"}
                       {" · "}
@@ -180,7 +180,7 @@ export default function Devolucao({ usuario }) {
                 <th>Setor Origem</th>
                 <th>Responsável Atual</th>
                 <th>Status</th>
-                <th style={{ position: "sticky", right: 0, background: "#f9fafb" }}>Ações</th>
+                <th style={{ position: "sticky", right: 0, background: "var(--gray-50)" }}>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -198,7 +198,7 @@ export default function Devolucao({ usuario }) {
                   <td>{TIPO_LABEL[item.tipo] || item.tipo}</td>
                   <td>
                     {item.onr && (
-                      <span style={{ background: "#fef3c7", color: "#92400e", padding: "0.15rem 0.5rem", borderRadius: 99, fontSize: 11, fontWeight: 700 }}>
+                      <span style={{ background: "var(--amber-100)", color: "var(--amber-800)", padding: "0.15rem 0.5rem", borderRadius: 99, fontSize: 11, fontWeight: 700 }}>
                         ONR
                       </span>
                     )}
@@ -211,11 +211,11 @@ export default function Devolucao({ usuario }) {
                       {item.status === "pendente" ? "Pendente de Devolução" : "Devolução Concluída"}
                     </span>
                   </td>
-                  <td style={{ position: "sticky", right: 0, background: "#fff", boxShadow: "-6px 0 6px -6px rgba(0,0,0,0.15)" }}>
+                  <td style={{ position: "sticky", right: 0, background: "var(--cor-superficie)", boxShadow: "-6px 0 6px -6px rgba(0,0,0,0.15)" }}>
                     {item.status === "pendente" ? (
                       <button
                         className="btn-action"
-                        style={{ background: "#dcfce7", color: "#16a34a", fontWeight: 700, whiteSpace: "nowrap" }}
+                        style={{ background: "var(--green-100)", color: "var(--green-600-texto)", fontWeight: 700, whiteSpace: "nowrap" }}
                         onClick={() => concluir(item)}
                         disabled={concluindoId === item.encaminhamento_id}
                         title="Marcar como Concluído"
@@ -223,7 +223,7 @@ export default function Devolucao({ usuario }) {
                         {concluindoId === item.encaminhamento_id ? "⏳" : "✓ Marcar como Concluído"}
                       </button>
                     ) : (
-                      <span style={{ fontSize: 12, color: "#94a3b8" }}>
+                      <span style={{ fontSize: 12, color: "var(--slate-400)" }}>
                         Concluído por {item.concluido_por_nome || "-"} em {formatarDataHora(item.concluido_em)}
                       </span>
                     )}
