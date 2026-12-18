@@ -4,8 +4,8 @@ Este arquivo é para quem (humano ou IA) está pegando este projeto pela
 primeira vez numa máquina nova. Leia antes de mexer em qualquer coisa.
 
 > **Pendência aberta (17/12/2026):** atualizar o **4RI** e o **6RI** com a Fila de
-> Conferência, a correção do fuso das conclusões e o filtro por responsável no
-> Dashboard (o 1RI já está atualizado). Passo a passo em
+> Conferência, a correção do fuso das conclusões, o filtro por responsável no
+> Dashboard e o tema escuro (o 1RI já está atualizado; o tema foi em 18/12/2026). Passo a passo em
 > [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md) - tem migration (010).
 
 ## O que é o sistema
@@ -141,6 +141,15 @@ atualizado a cada mudança relacionada a essa feature (tem uma tabela de
 changelog no topo) - não criar um `.md` novo a cada ajuste, editar o
 existente.** Se uma feature nova e não relacionada precisar de guia de
 deploy próprio, aí sim cria um arquivo novo.
+
+**Personalizações locais nos servidores:** o 1RI tem um commit que só existe lá (`2073656`,
+nome do 1º Ofício no Painel, e-mail SMTP no texto da Usucapião, webhook obrigatório,
+`docker-compose.yml`, `backend/.env.example`). Ele **não** vai para o GitHub, porque o mesmo
+repositório serve o 4RI e o 6RI. Por isso o pull nos servidores é merge
+(`pull --no-rebase`), e uma mudança nesses arquivos pode dar conflito. Resolva ficando com a
+versão do GitHub e reaplicando a linha local, e confira que `git diff --name-only origin/main HEAD`
+lista só os arquivos locais. Roteiro no passo 3 do [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md).
+O 4RI e o 6RI podem ter commits locais parecidos (veja `git log --no-merges origin/main..HEAD`).
 
 ## Git neste projeto
 

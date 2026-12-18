@@ -13,7 +13,7 @@ o Michael).
 | **Fila de Conferência** | Botão 🔎 "Enviar para Conferência" em Protocolos (conclui e conta a produtividade), aba nova "Fila de Conferência" com limite de 24h úteis, puxar/distribuir para outro registrador, card no Dashboard. Detalhes e roteiro de teste em [DEPLOY_CONFERENCIA.md](DEPLOY_CONFERENCIA.md). | **Sim - 010** |
 | **Correção do fuso das conclusões** | Dashboard, Histórico de Produção, Relatórios e API de Produtividade contavam as conclusões feitas depois das 16h de Manaus no dia seguinte (no 1RI eram 21% das conclusões). "Concluir" gravava `data_conclusao` com o dia UTC. "Minha Produtividade" lê as conclusões do histórico e o grupo "Em andamento" deixa de vir vazio. Regra em [AGENTS.md](AGENTS.md) ("dia das conclusões"). | Não |
 | **Filtro por responsável no Dashboard** | Seletor "Responsável" ao lado do período. | Não |
-| **Tema escuro (opcional)** | Botão "🌙 Tema escuro" no menu; as telas do registrador ganham versão escura e o tema claro fica igual. Vem junto no rebuild do frontend se o `main` já tiver o commit do tema (confira com `git log --oneline -- DEPLOY_TEMA_ESCURO.md`). Ver [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md). | Não |
+| **Tema escuro (opcional)** | Botão "🌙 Tema escuro" no menu; as telas do registrador ganham versão escura. O tema claro fica igual, exceto os números de Ativos e Concluídos no Dashboard, agora na cor do cartão. Já está no `main` (commit `c8889d6`, no 1RI desde 18/12/2026) e vem junto no rebuild do frontend. Pode dar um conflito conhecido no pull (passo 3). Ver [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md). | Não |
 | **Frontend acumulado** | O 4RI e o 6RI estão com o frontend antigo (não foi reconstruído nos deploys de novembro). Reconstruí-lo traz também correções antigas, como o "VENCIDO um dia antes" (commit `3586652`). | - |
 
 Depois da atualização, os totais de produtividade de **dias passados** podem mudar
@@ -47,7 +47,8 @@ git status                       # alterações locais não commitadas? PARE e a
 git log --oneline -3
 git fetch origin
 git log --oneline HEAD..origin/main | wc -l
-git merge-tree --write-tree HEAD origin/main   # se aparecer CONFLICT, PARE e avise
+git merge-tree --write-tree --name-only HEAD origin/main   # CONFLICT: veja o passo 3; fora o caso conhecido de lá, PARE e avise
+git log --oneline --no-merges origin/main..HEAD            # commits locais do servidor (personalizações)
 docker compose ps
 docker images | grep sistema-cartorio
 free -m
@@ -120,6 +121,28 @@ git log --oneline -1
 ```
 
 Os containers continuam rodando o código antigo até o passo 5.
+
+**Conflito conhecido (aconteceu no 1RI em 18/12/2026):** `frontend/src/pages/Usucapiao.jsx`.
+Ele aparece quando o servidor tem um commit local que personaliza o texto do rodapé da janela
+de envio de e-mail. No 1RI o commit é "personalizacoes locais do 1o Oficio" e o texto é
+`Enviando como <strong>registros@1rimanaus.com.br</strong> via SMTP`. O tema trocou as cores
+dessas mesmas linhas. Resolução: ficar com a versão do GitHub e reaplicar a linha local.
+
+```bash
+git diff --name-only --diff-filter=U        # tem que ser SO frontend/src/pages/Usucapiao.jsx
+git log -p --no-merges origin/main..HEAD -- frontend/src/pages/Usucapiao.jsx   # a linha local (+)
+git checkout --theirs -- frontend/src/pages/Usucapiao.jsx
+grep -c 'Enviando via SMTP configurado' frontend/src/pages/Usucapiao.jsx       # tem que dar 1
+sed -i 's|Enviando via SMTP configurado|<texto local do servidor, igual ao do git log -p>|' frontend/src/pages/Usucapiao.jsx
+git diff origin/main -- frontend/src/pages/Usucapiao.jsx   # SO a linha local pode aparecer
+git add frontend/src/pages/Usucapiao.jsx
+git -c user.name=DeployLocal -c user.email=deploy@<4ri|6ri>manaus commit --no-edit
+git diff --name-only origin/main HEAD       # SO os arquivos dos commits locais do passo 1
+```
+
+Se o conflito for em outro arquivo, se a personalização for diferente de uma troca de texto, ou
+se alguma conferência acima não bater: `git merge --abort`, **pare e avise o Michael**.
+No texto do `sed`, ponha `\` antes de `|`, `&` e `\`, se aparecerem (são especiais para o `sed`).
 
 ## Passo 4 - Migrations (ANTES do rebuild)
 
@@ -243,6 +266,7 @@ Michael (perderia o que foi feito depois dele).
 | Cartório | Data | Commit no servidor | Backup | Migrations aplicadas | Frontend reconstruído? | Observações |
 |---|---|---|---|---|---|---|
 | 1RI | 17/12/2026 | `5866a16` (merge de `18c0773`) | `~/backups_cartorio/backup_20261217_101752_antes_conferencia.sql` (9,8 MB) | 010 | sim (build de ~1 min) | Referência. 410 de 1.948 conclusões dos últimos 30 dias estavam no dia errado. Logo após o deploy, a API dava 26 conclusões de hoje (cálculo antigo: 45). Logs sem erro; 401 sem token. |
+| 1RI (tema escuro) | 18/12/2026 | `b538dea` (merge de `c8889d6`) | não precisou (sem mudança no banco); imagem `rollback-tema` | nenhuma | sim (build de ~40 s, fora do ar ~3 s, só o frontend) | Conflito conhecido em `Usucapiao.jsx` (passo 3) resolvido mantendo o e-mail do 1º Ofício. Detalhes em [DEPLOY_TEMA_ESCURO.md](DEPLOY_TEMA_ESCURO.md). |
 | 4RI | | | | | | |
 | 6RI | | | | | | |
 

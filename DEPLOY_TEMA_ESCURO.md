@@ -4,7 +4,7 @@ Guia vivo desta feature: atualize a tabela a cada mudança, não crie outro arqu
 
 | Commit | O que mudou | Precisa de migration? |
 |---|---|---|
-| (a preencher no commit) | Etapas 1 e 2: cores das telas do registrador em variáveis (`frontend/src/styles/tema.css`), tema escuro opcional com botão no menu, telas não convertidas presas no claro. Também remove o "EOF" que aparecia no rodapé de todas as telas (sobra no fim do `public/index.html`). | **Não** |
+| `c8889d6` | Etapas 1 e 2: cores das telas do registrador em variáveis (`frontend/src/styles/tema.css`), tema escuro opcional com botão no menu, telas não convertidas presas no claro. Dashboard: números de Ativos e Concluídos na cor do próprio cartão. Também remove o "EOF" que aparecia no rodapé de todas as telas (sobra no fim do `public/index.html`). | **Não** |
 
 ## O que muda para o usuário
 
@@ -27,11 +27,20 @@ No diretório do projeto no servidor:
 git status        # se houver alteração local não commitada, pare e avise
 docker images | grep frontend      # nome da imagem do frontend
 docker tag <imagem-frontend>:latest <imagem-frontend>:rollback-tema
-git pull origin main               # 1RI: merge com identidade local, ver ATUALIZACAO_4RI_6RI.md
-docker compose up -d --build frontend
+git pull origin main               # merge com identidade local, ver ATUALIZACAO_4RI_6RI.md
+docker compose build frontend      # o sistema atual continua no ar durante o build
+docker compose up -d --no-deps frontend   # troca só o frontend (no 1RI ficou ~3 s fora do ar)
 ```
 
+- `--no-deps` garante que só o frontend seja recriado; sem ele, o `up` também cuida das
+  dependências (backend e banco).
 - Imagem: no 1RI `sistema-cartorio-1-oficio-frontend`; no 4RI/6RI `sistema-cartorio-frontend`.
+- **Conflito conhecido no pull:** `frontend/src/pages/Usucapiao.jsx`, se o servidor tiver um
+  commit local que personaliza o texto do rodapé da janela de e-mail. O 1RI tem: `Enviando como
+  <strong>registros@1rimanaus.com.br</strong> via SMTP`. O tema trocou as cores dessas mesmas
+  linhas. A resolução é ficar com a versão do GitHub e reaplicar a linha local. Os comandos, com
+  a conferência, estão no passo 3 do [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md).
+  Qualquer outro conflito: pare e avise o Michael.
 - 6RI: memória apertada - siga a regra do passo 5 do [ATUALIZACAO_4RI_6RI.md](ATUALIZACAO_4RI_6RI.md)
   antes de reconstruir o frontend.
 
@@ -57,6 +66,14 @@ docker compose up -d --no-build frontend
 
 Não há nada no banco para desfazer.
 
+## Registro de deploy
+
+| Cartório | Data | Commit no servidor | Volta | Observações |
+|---|---|---|---|---|
+| 1RI | 18/12/2026 | `b538dea` (merge de `c8889d6`) | imagem `sistema-cartorio-1-oficio-frontend:rollback-tema` | Conflito em `Usucapiao.jsx` resolvido mantendo o e-mail do 1º Ofício; fora isso, o servidor ficou igual ao GitHub mais as 6 personalizações locais. Build de ~40 s, fora do ar ~3 s, backend e banco intocados. Conferido: tema no bundle, sem "EOF", API pelo nginx (401 sem login), tela de entrada no Chrome sem erro de código nos dois temas. |
+| 4RI | | | | Vai junto com a [atualização de dezembro](ATUALIZACAO_4RI_6RI.md). |
+| 6RI | | | | Idem. |
+
 ## Como foi testado (18/12/2026)
 
 - Build sem avisos novos e testes do frontend (`src/utils/tema.test.js`).
@@ -65,6 +82,20 @@ Não há nada no banco para desfazer.
   todas no tema escuro, revisadas uma a uma. No escuro, os tons quentes (âmbar, laranja,
   amarelo) usam mais opacidade: com a mesma dos outros matizes eles viravam cinza sobre o azul
   do fundo.
+- Prévia local para o Michael testar: backend do repositório e o mesmo banco descartável, sem
+  Docker (não está instalado na máquina de desenvolvimento). O nginx do Docker não interfere no
+  tema: não tem CSP que bloqueie o script do `index.html` e não guarda o `index.html` em cache.
+  Foram 20 verificações clicando no botão: liga e desliga, recarregar mantém a escolha, as telas
+  convertidas abrem no escuro, as não convertidas ficam claras, o Atendente não vê o botão e o
+  Login fica claro. O Michael testou e pediu os números coloridos nos cartões do Dashboard.
+
+## Achados anteriores ao tema (não corrigidos)
+
+- `public/index.html` pede `icons/icon-32x32.png` e `icons/icon-16x16.png`, que não existem
+  (404 em produção; o navegador usa os outros ícones).
+- No banco de teste: datas em formato ISO (`2026-12-18`) em Protocolos e Devolução, ".000Z" no
+  eixo do gráfico de Relatórios e a Devolução do Supervisor mais larga que a janela. Conferir
+  no sistema real antes de corrigir.
 
 ## Próximas etapas (não feitas)
 
